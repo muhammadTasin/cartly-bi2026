@@ -38,7 +38,9 @@ export function PolicyPage() {
   const count = (n: number) => formatNumber(n, lang)
   const tag = (id: ActionId, field: Param) => {
     const start = file.actions.find((a) => a.id === id)![field]
-    return <SourceTag kind={start.kind} changed={Math.abs(config.actions[id][field] - start.value) > 1e-9} />
+    // Shares are shown to a tenth of a percent, so a smaller difference is not a change anyone made.
+    const tolerance = field === 'cost_tk' ? 1e-9 : 0.0005
+    return <SourceTag kind={start.kind} changed={Math.abs(config.actions[id][field] - start.value) > tolerance} />
   }
   const sampleName = t(
     `On the ${count(orders.length)} sample orders, before staff changes`,

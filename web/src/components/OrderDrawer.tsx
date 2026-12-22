@@ -69,10 +69,10 @@ function Details({ row, lang }: { row: OrderRow; lang: 'en' | 'bn' }) {
     if (off && held)
       return t(
         'No action that is turned on and allowed at this risk is worth its cost.',
-        'চালু থাকা যেসব পদক্ষেপ এই ঝুঁকিতে নেওয়া যায়, তার কোনোটিতেই খরচ পোষায় না।',
+        'চালু থাকা যেসব পদক্ষেপ এই ঝুঁকিতে নেওয়া যায়, সেগুলোর কোনোটিতেই খরচ পোষায় না।',
       )
     if (off) return t('No action that is turned on is worth its cost at this risk.', 'চালু থাকা কোনো পদক্ষেপেই এই ঝুঁকিতে খরচ পোষায় না।')
-    if (held) return t('No action allowed at this risk is worth its cost.', 'এই ঝুঁকিতে যেসব পদক্ষেপ নেওয়া যায়, তার কোনোটিতেই খরচ পোষায় না।')
+    if (held) return t('No action allowed at this risk is worth its cost.', 'এই ঝুঁকিতে যেসব পদক্ষেপ নেওয়া যায়, সেগুলোর কোনোটিতেই খরচ পোষায় না।')
     return t('No action is worth its cost at this risk.', 'এই ঝুঁকিতে কোনো পদক্ষেপেই খরচ পোষায় না।')
   }
 

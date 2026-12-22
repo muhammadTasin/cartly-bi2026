@@ -195,31 +195,33 @@ export function OrdersPage() {
         />
       </div>
 
-      <Panel
-        title={t('Override log', 'পরিবর্তনের লগ')}
-        className="mt-4"
-        actions={log.length ? <Button onClick={clearLog}>{t('Clear log', 'লগ মুছুন')}</Button> : undefined}
-      >
-        {log.length === 0 ? (
-          <p className="px-4 py-3 text-sm text-fg-muted">
-            {t('No overrides yet. Open an order to change its action.', 'এখনো কোনো পরিবর্তন নেই। পদক্ষেপ বদলাতে একটি অর্ডার খুলুন।')}
-          </p>
-        ) : (
-          <ul className="text-sm">
-            {[...log].reverse().map((entry) => (
-              <li key={entry.at + entry.orderId} className="border-b border-line px-4 py-2 last:border-b-0">
-                <p className="font-semibold">
-                  {t(
-                    `${entry.orderId}: ${actionName(entry.from, t)} changed to ${actionName(entry.to, t)}`,
-                    `${entry.orderId}: “${actionName(entry.from, t)}” বদলে “${actionName(entry.to, t)}”`,
-                  )}
-                </p>
-                <p className="break-words text-fg-muted">{entry.reason}</p>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Panel>
+      <div ref={logRef} tabIndex={-1} className="focus:outline-none">
+        <Panel
+          title={t('Override log', 'পরিবর্তনের লগ')}
+          className="mt-4"
+          actions={log.length ? <Button onClick={clearAndFocus}>{t('Clear log', 'লগ মুছুন')}</Button> : undefined}
+        >
+          {log.length === 0 ? (
+            <p className="px-4 py-3 text-sm text-fg-muted">
+              {t('No overrides yet. Open an order to change its action.', 'এখনো কোনো পরিবর্তন নেই। পদক্ষেপ বদলাতে একটি অর্ডার খুলুন।')}
+            </p>
+          ) : (
+            <ul className="text-sm">
+              {[...log].reverse().map((entry) => (
+                <li key={entry.at + entry.orderId} className="border-b border-line px-4 py-2 last:border-b-0">
+                  <p className="font-semibold">
+                    {t(
+                      `${entry.orderId}: ${actionName(entry.from, t)} changed to ${actionName(entry.to, t)}`,
+                      `${entry.orderId}: “${actionName(entry.from, t)}” বদলে “${actionName(entry.to, t)}”`,
+                    )}
+                  </p>
+                  <p className="break-words text-fg-muted">{entry.reason}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+      </div>
 
       <OrderDrawer row={rows.find((row) => row.order.order_id === openId)} onClose={() => setOpenId(undefined)} />
     </>
