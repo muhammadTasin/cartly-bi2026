@@ -24,7 +24,7 @@ module.exports = (m, team) => {
   <!--headline-->
   <p class="pitch">Cartly Order Trust Engine: one prediction for every order.<br>
     Will this customer accept the parcel, and come back?<br>
-    Beside it, a ${A(tk(input(m, 'cod_fee_tk')))} fee on cash orders.</p>
+    Beside it, a price change, not AI: a ${A(tk(input(m, 'cod_fee_tk')))} fee on cash orders.</p>
   <div class="targets">
     ${field(`Loss, at most<br>${crore(targets.loss)}`, crore(base.loss))}
     ${field(`Deliveries, at least<br>${millions}`, count(base.delivered))}
