@@ -333,7 +333,7 @@ h2.headline { flex: none; font-size: 42px; line-height: 1.12; margin-top: 18px; 
 .s9-plan { table-layout: fixed; }
 .s9-plan th:nth-child(1) { width: 366px; }
 .s9-plan th:nth-child(1), .s9-plan td:first-child { padding-left: 28px; }
-.s9-plan td { padding-top: 3px; padding-bottom: 7px; }
+.s9-plan td { padding-top: 3px; padding-bottom: 6px; }
 .s9-plan td + td { padding-left: 14px; }
 .s9-plan tr.what td { position: relative; padding: 7px 0 2px 28px; border-bottom: 0; font-size: 17px; line-height: 22px; }
 .s9-plan .n { position: absolute; left: 4px; top: 5px; font-family: var(--display); font-weight: 700; font-size: 24px; line-height: 24px; color: var(--carbon-text); }

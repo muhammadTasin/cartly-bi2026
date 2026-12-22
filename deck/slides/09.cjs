@@ -1,4 +1,5 @@
 // Topic 6: the nine cases, what breaks the plan, and how the three assumptions are tested first.
+const estimate = require('../../engine/out/estimate.json')
 const { NB, A, TAG, num, count, pct, table, pick, input, claim } = require('../lib.cjs')
 
 // The deck's shorter name for each case in model.json.
@@ -35,6 +36,8 @@ module.exports = (m) => {
   claim(halfWidth > 0.003 && halfWidth <= 0.005, 'it reads to about half a point')
   claim(halfWidth > breaks.fee_leave.volume - input(m, 'fee_leave'), 'not enough to tell the assumed share from the breaking one')
 
+  claim(estimate.high < checks.points_needed * 100, 'our own estimate is below what the plan needs')
+
   const names = { ...CASE_NAMES, reorder_average: `Lost buyers reorder ${num(facts.repeats_per_customer)} a year` }
   const mark = (met) => `<b class="${met ? 'good' : 'bad'}">${met ? 'met' : 'missed'}</b>`
   const cases = m.cases.map((c) => ({
@@ -70,12 +73,13 @@ module.exports = (m) => {
       <tbody>
         ${assumption(1,
           `<b>Actions before dispatch prevent ${A(pct(checks.dispatch_share_of_failures))} of failures</b>, about ${num(checks.dispatch_points * 100, 1)} fewer per 100 cash orders.
-            Our effects are ambitious: they match what September's calls suggest at face value, and we plan to call only ${pct(m.calls.share_of_cod_called)} of cash orders.`,
+            That is ambitious: it matches what September's calls suggest at face value, and we plan to call only ${pct(m.calls.share_of_cod_called)} of cash orders.
+            If the riskiest 20% hold just ${pct(estimate.top_fifth_share)} of failures, our own rough estimate is only ${A(`${num(estimate.low, 1)} to ${num(estimate.high, 1)}`)}.`,
           `${count(ARMS * PER_ARM)} cash orders, all regions, five random groups of ${count(PER_ARM)}: no action, three fixed actions, and the engine's choice, which must pass.`,
           `Under ${num(checks.points_needed * 100, 0)} fewer per 100: no more money or ad cuts until the board decides which target moves. Drop any action worth less than it costs.`)}
         ${assumption(2,
           `<b>The fee (pricing, not AI) drives off no more than ${A(share('fee_leave'))} of cash orders.</b>`,
-          `Randomised over one month, so both halves see the same season: half of shoppers, by phone number, see it. If ${A(pct(CHECKOUT_SHARE))} finish checkout, it reads to about half a point: enough to rule out a large loss, not to tell ${A(share('fee_leave', 1))} from ${pct(breaks.fee_leave.volume, 1)}.`,
+          `For one month, a random half of shoppers, by phone number, see it, so both halves share a season. If ${A(pct(CHECKOUT_SHARE))} finish checkout, it reads to about half a point: enough to rule out a large loss, not to tell ${A(share('fee_leave', 1))} from ${pct(breaks.fee_leave.volume, 1)}.`,
           `Above ${pct(breaks.fee_leave.volume, 1)} deliveries miss and the board chooses. Above ${pct(breaks.fee_leave.loss, 1)} both targets miss and the fee is dropped.`)}
         ${assumption(3,
           `<b>The ad cut loses no more than ${A(share('first_time_lost'))} of first-time orders</b>, mostly people who would not return (${A(num(input(m, 'repeats_per_lost'), 3))} repeats a year, a quarter of the average).`,

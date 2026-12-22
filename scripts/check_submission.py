@@ -376,6 +376,7 @@ def slide_9(deck):
     return flat(deck[8]) if len(deck) > 8 else ""
 
 
+ESTIMATE = json.loads((ROOT / "engine" / "out" / "estimate.json").read_text(encoding="utf-8"))
 SLIDE_CASES = {  # how slide 9 names each case in model.json
     "base": "Base plan", "effects_75": "Effects 25% weaker", "effects_50": "Effects half",
     "reorder_average": r"Lost buyers reorder [0-9.]+ a year", "fee_loses_4": "Fee drives off 4%",
@@ -420,6 +421,9 @@ def check_tests(documents, model):
         results += [result(bool(re.search(words, text)), f"{doc}: {'slide 9 ' if deck else ''}states {name}")
                     for name, words in limits(model, deck)]
         if deck:
+            low, high = (ESTIMATE[side] for side in ("low", "high"))
+            results.append(result(re.search(rf"our own rough estimate is only {low} to {high}(?![0-9.][0-9])", text),
+                                  f"deck: slide 9 gives our own estimate, {low} to {high} fewer per 100"))
             volume, loss = (re.escape(f"{model['breaks']['fee_leave'][target]:.1%}") for target in ("volume", "loss"))
             results.append(result(
                 re.search(rf"over {volume} of cash orders, the board chooses; over {loss}, drop it",

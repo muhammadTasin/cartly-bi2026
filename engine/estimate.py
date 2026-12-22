@@ -30,9 +30,11 @@ from engine.synth import FAILURE_RATE
 
 MEAN_RISK = FAILURE_RATE["is_cod"][True]
 TOP_FIFTH_SHARES = (0.35, 0.40, 0.45, 0.50, 0.55)
+PASS_LINE = 0.40                  # the first test: the riskiest 20% must hold at least this share
 SPREAD_ORDERS = 8000              # points in each spread of risks
 UNREACHABLE_SPREAD = (1.8, 4.2)   # Beta, for the high case; its mean is UNREACHABLE_SHARE
 SEED, DRAWS = 7, 3
+ESTIMATE_FILE = Path(__file__).parent / "out" / "estimate.json"   # slide 9 reads it
 ORDERS_FILE = Path(__file__).parent / "out" / "orders.json"
 MODEL_FILE = Path(__file__).parent.parent / "finance" / "out" / "model.json"
 CALL_SHARE = json.loads(MODEL_FILE.read_text(encoding="utf-8"))["calls"]["share_of_cod_called"]
@@ -107,7 +109,14 @@ def made_up_orders() -> tuple[int, tuple[float, float]]:
     return len(cash), fewer_per_100([o["p_fail"] for o in cash], [o["p_unreachable"] for o in cash], CALL_SHARE)
 
 
+def summary() -> dict:
+    """The estimate at the first test's pass line, as slide 9 shows it."""
+    low, high = spread_estimate(PASS_LINE)
+    return {"top_fifth_share": PASS_LINE, "low": round(low, 1), "high": round(high, 1)}
+
+
 def main() -> None:
+    ESTIMATE_FILE.write_text(json.dumps(summary(), indent=2) + "\n", encoding="utf-8")
     print("A rough estimate, not evidence: the effects are our assumptions and the risks are made up.")
     print(f"Fewer failures per 100 cash orders, calling at most {CALL_SHARE:.0%} of them.")
     print(f"\n(a) Spread risks, {MEAN_RISK:.0%} failing on average")

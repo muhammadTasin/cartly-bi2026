@@ -210,6 +210,7 @@ def test_two_case_names_swapped_on_slide_9_fail(real):
     ("deck", 8, [("Under 5 fewer per 100", "Above 5 fewer per 100")], "fewer per 100"),
     ("deck", 8, [("Above 2.3%", "Under 2.3%")], "fee limits"),
     ("deck", 8, [("2.3% deliveries miss", "2.3% both targets miss")], "fee limits"),
+    ("deck", 8, [("3.1 to 4.4", "5.1 to 6.4")], "our own estimate"),
     ("deck", 9, [("over 2.3%", "over X"), ("over 7.7%", "over 2.3%"), ("over X", "over 7.7%")], "slide 10"),
     ("deck", 8, [("Above 7.7%", "Above 6.5%")], "fee limits"),
     ("deck", 8, [("Above 2.3%", "Above X"), ("Above 7.7%", "Above 2.3%"), ("Above X", "Above 7.7%")], "fee limits"),

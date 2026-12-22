@@ -37,6 +37,7 @@ You need Python 3.13, Node 22 with Playwright, LibreOffice, poppler (for `pdftot
 ```bash
 python3 -m finance.model
 python3 -m engine.export
+python3 -m engine.estimate
 python3 -m workbook.build_workbook
 python3 -m summary.build_summary
 NODE_PATH=$(npm root -g) node deck/build.cjs submission/Cartly-Pitch-Deck.pdf

@@ -1,4 +1,6 @@
 """The estimate of fewer failures per 100 cash orders, and the figures docs/finale-prep.md takes from it."""
+import json
+
 import pytest
 
 from engine import estimate
@@ -57,7 +59,13 @@ def test_the_made_up_cash_orders():
     assert to_one_place(result) == (5.1, 5.8)
 
 
-def test_the_command_prints_every_row_and_says_it_is_not_evidence(capsys):
+def test_the_committed_file_slide_9_reads_is_current():
+    assert json.loads(estimate.ESTIMATE_FILE.read_text(encoding="utf-8")) == estimate.summary()
+    assert estimate.summary() == {"top_fifth_share": 0.40, "low": 3.1, "high": 4.4}
+
+
+def test_the_command_prints_every_row_and_says_it_is_not_evidence(capsys, tmp_path, monkeypatch):
+    monkeypatch.setattr(estimate, "ESTIMATE_FILE", tmp_path / "estimate.json")
     estimate.main()
     lines = capsys.readouterr().out.splitlines()
     assert "not evidence" in lines[0]
