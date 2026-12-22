@@ -19,7 +19,7 @@ and market 15, finance and assumptions 15, implementation and risk 15, scalabili
 
 ## The one idea
 A single prediction per order: *will this customer accept the parcel, and come back?* Used in two decisions.
-- **Decision 1, before dispatch:** the cheapest useful action for each order.
+- **Decision 1, before dispatch:** the action worth most after its cost, for each order.
 - **Decision 2, before ad spend:** pay for customers predicted to accept and return, not for orders placed.
 It is one engine with two uses, never "a list of AI ideas".
 

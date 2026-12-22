@@ -141,7 +141,7 @@ export function OrdersPage() {
   return (
     <>
       <PageHeader
-        title={t('The cheapest useful action for each order', 'প্রতিটি অর্ডারে সবচেয়ে সাশ্রয়ী কাজের পদক্ষেপ')}
+        title={t('The action worth most after its cost', 'প্রতিটি অর্ডারে খরচ বাদে সবচেয়ে লাভজনক পদক্ষেপ')}
         description={t(
           `${formatNumber(orders.length, lang)} sample orders. Open one to see why, or to change its action.`,
           `${formatNumber(orders.length, lang)}টি নমুনা অর্ডার। কারণ দেখতে বা পদক্ষেপ বদলাতে যেকোনো অর্ডার খুলুন।`,

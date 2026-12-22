@@ -59,7 +59,7 @@ def paragraphs(model: dict, team: dict) -> list[tuple[str, str]]:
     )
     engine = (
         "Our one priority is an AI engine that asks of every order: will this customer accept the parcel, and come "
-        "back? It uses the answer twice. Before dispatch it picks the cheapest useful action: ship, send a Bangla "
+        "back? It uses the answer twice. Before dispatch it picks the best-value action: ship, send a Bangla "
         f"message, check the address, call, or ask for a {tk('100')} prepayment that comes off the bill. Before "
         "advertising it shows which spending brings customers who accept and return, so we assume "
         f"{inputs['marketing_cut']:.0%} of marketing can be cut where it matters least. Nobody is permanently "
