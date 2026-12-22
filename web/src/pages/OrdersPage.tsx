@@ -1,5 +1,5 @@
 import type { ColumnDef } from '@tanstack/react-table'
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useRef, useState, type ReactNode } from 'react'
 
 import { DataTable } from '@/components/DataTable'
 import { PageHeader, Panel } from '@/components/layout/Page'
@@ -42,6 +42,11 @@ function Filter({ label, value, onChange, className, children }: FilterProps) {
 export function OrdersPage() {
   const { orders } = useAppData()
   const { config, log, clearLog } = usePolicy()
+  const logRef = useRef<HTMLDivElement>(null)
+  const clearAndFocus = () => {
+    clearLog()
+    logRef.current?.focus() // the button is about to disappear
+  }
   const { t, lang } = useLang()
   const [area, setArea] = useState('all')
   const [action, setAction] = useState('all')

@@ -305,6 +305,8 @@ describe('Orders', () => {
     expect(screen.getByRole('row', { name: /SYN-108486/ })).not.toHaveTextContent('Changed by staff')
     expect(window.sessionStorage.getItem('cartly.policy')).not.toContain('Rehearsal')
     expect(within(log()).queryByRole('button', { name: 'Clear log' })).not.toBeInTheDocument()
+    expect(document.activeElement).toContainElement(log())
+    expect(document.body).not.toHaveFocus()
   })
 
   it.each(['from', 'to'])('drops a saved override with an unknown action in "%s"', async (end) => {
@@ -420,6 +422,14 @@ describe('Policy', () => {
     await user.click(screen.getByRole('button', { name: 'Reset to starting values' }))
     expect(call.getByText('from the case')).toBeVisible()
     expect(call.queryByText('changed here')).not.toBeInTheDocument()
+  })
+
+  it('does not call a retyped starting percentage a change', async () => {
+    const { user } = await openApp('/policy')
+    const effect = field('Call', 'spinbutton', 'Failures it prevents (%)')
+    await user.clear(effect)
+    await user.type(effect, '22.2{Enter}')
+    expect(within(screen.getByRole('group', { name: 'Call' })).queryByText('changed here')).not.toBeInTheDocument()
   })
 
   it('uses the percentage it shows', async () => {
