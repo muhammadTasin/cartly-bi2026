@@ -1,0 +1,28 @@
+{
+"synthetic":true,
+"notice":"Synthetic data. Made up for the demo: no real customer, order or campaign.",
+"basis":"First orders in the two test months. A returning customer is one who orders again within 90 days.",
+"period":{"from":"2026-05-01","to":"2026-06-30"},
+"campaigns":[
+{"campaign_id":"facebook-1","channel":"facebook","spend_tk":39767,"orders":299,"delivered":223,"predicted_returning_customers":71.4},
+{"campaign_id":"facebook-2","channel":"facebook","spend_tk":28476,"orders":252,"delivered":189,"predicted_returning_customers":93.4},
+{"campaign_id":"facebook-3","channel":"facebook","spend_tk":40977,"orders":261,"delivered":177,"predicted_returning_customers":82.5},
+{"campaign_id":"facebook-4","channel":"facebook","spend_tk":60400,"orders":302,"delivered":229,"predicted_returning_customers":96.2},
+{"campaign_id":"facebook-5","channel":"facebook","spend_tk":59924,"orders":284,"delivered":213,"predicted_returning_customers":97.5},
+{"campaign_id":"google-1","channel":"google","spend_tk":35046,"orders":177,"delivered":116,"predicted_returning_customers":48.3},
+{"campaign_id":"google-2","channel":"google","spend_tk":28497,"orders":177,"delivered":132,"predicted_returning_customers":43.1},
+{"campaign_id":"google-3","channel":"google","spend_tk":19276,"orders":158,"delivered":120,"predicted_returning_customers":43.7},
+{"campaign_id":"google-4","channel":"google","spend_tk":21962,"orders":158,"delivered":122,"predicted_returning_customers":41.5},
+{"campaign_id":"google-5","channel":"google","spend_tk":29904,"orders":178,"delivered":124,"predicted_returning_customers":51.2},
+{"campaign_id":"influencer-1","channel":"influencer","spend_tk":23544,"orders":109,"delivered":68,"predicted_returning_customers":28.6},
+{"campaign_id":"influencer-2","channel":"influencer","spend_tk":24400,"orders":122,"delivered":83,"predicted_returning_customers":21.7},
+{"campaign_id":"influencer-3","channel":"influencer","spend_tk":18868,"orders":106,"delivered":71,"predicted_returning_customers":28.8},
+{"campaign_id":"influencer-4","channel":"influencer","spend_tk":20202,"orders":111,"delivered":81,"predicted_returning_customers":30.7},
+{"campaign_id":"influencer-5","channel":"influencer","spend_tk":11583,"orders":99,"delivered":69,"predicted_returning_customers":15.6},
+{"campaign_id":"voucher-1","channel":"voucher","spend_tk":31031,"orders":143,"delivered":92,"predicted_returning_customers":21.2},
+{"campaign_id":"voucher-2","channel":"voucher","spend_tk":25026,"orders":129,"delivered":92,"predicted_returning_customers":25.9},
+{"campaign_id":"voucher-3","channel":"voucher","spend_tk":31775,"orders":155,"delivered":95,"predicted_returning_customers":31.3},
+{"campaign_id":"voucher-4","channel":"voucher","spend_tk":16512,"orders":129,"delivered":87,"predicted_returning_customers":13.6},
+{"campaign_id":"voucher-5","channel":"voucher","spend_tk":22185,"orders":153,"delivered":102,"predicted_returning_customers":20.3}
+]
+}
