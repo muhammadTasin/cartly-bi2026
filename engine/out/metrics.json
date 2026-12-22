@@ -1,0 +1,26 @@
+{
+"synthetic":true,
+"notice":"Synthetic data. Made up for the demo: no real customer, order or campaign. These scores say nothing about how a model would do on Cartly's orders.",
+"split":{"train_end":"2026-02-28","calibration_start":"2026-03-01","test_start":"2026-05-01","train_orders":95652,"calibration_orders":12817,"test_orders":11531},
+"p_fail":{"model":{"name":"HistGradientBoostingClassifier","auc":0.812,"brier":0.1301,"log_loss":0.4108,"cod_failures_in_riskiest_fifth":0.4677},"baseline":{"name":"LogisticRegression","auc":0.8018,"brier":0.1339,"log_loss":0.42,"cod_failures_in_riskiest_fifth":0.4474}},
+"deciles":[
+{"decile":1,"predicted":0.0118,"actual":0.0225,"orders":1153},
+{"decile":2,"predicted":0.0314,"actual":0.0416,"orders":1153},
+{"decile":3,"predicted":0.0673,"actual":0.0624,"orders":1153},
+{"decile":4,"predicted":0.0879,"actual":0.0911,"orders":1153},
+{"decile":5,"predicted":0.1143,"actual":0.1336,"orders":1153},
+{"decile":6,"predicted":0.1641,"actual":0.1509,"orders":1153},
+{"decile":7,"predicted":0.215,"actual":0.2437,"orders":1153},
+{"decile":8,"predicted":0.3174,"actual":0.3244,"orders":1153},
+{"decile":9,"predicted":0.4171,"actual":0.4423,"orders":1153},
+{"decile":10,"predicted":0.6964,"actual":0.688,"orders":1154}
+],
+"by_region":[
+{"region":"chattogram","predicted":0.2082,"actual":0.2083,"orders":1637},
+{"region":"dhaka","predicted":0.1666,"actual":0.1753,"orders":5306},
+{"region":"other","predicted":0.2666,"actual":0.2762,"orders":4588}
+],
+"p_unreachable":{"auc":0.739,"note":"Less well calibrated than p_fail: it is fitted and calibrated on failed orders only."},
+"p_return":{"auc":0.6468},
+"max_decile_gap":0.0287
+}
