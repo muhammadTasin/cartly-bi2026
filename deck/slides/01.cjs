@@ -22,16 +22,16 @@ module.exports = (m, team) => {
   <p class="to">To the board of Cartly Ltd. from <b>${name}</b></p>
   <p class="members">${members}</p>
   <!--headline-->
-  <p class="pitch">Cartly Order Trust Engine: one prediction for every order.<br>
-    Will this customer accept the parcel, and come back?<br>
-    Beside it, a ${A(tk(input(m, 'cod_fee_tk')))} fee on cash orders.</p>
+  <p class="pitch">Cartly Order Trust Engine: one AI engine for every order.<br>
+    Will this customer accept the parcel, and order again?<br>
+    Beside it, a price change, not AI: a ${A(tk(input(m, 'cod_fee_tk')))} fee on cash orders.</p>
   <div class="targets">
     ${field(`Loss, at most<br>${crore(targets.loss)}`, crore(base.loss))}
     ${field(`Deliveries, at least<br>${millions}`, count(base.delivered))}
     ${field(`Budget, at most<br>${crore(targets.budget)}`, crore(budget.ask))}
   </div>
   <p class="note">All three are met, with only ${crore(headroom.loss)} and ${count(headroom.delivered)} deliveries to spare.<br>
-    Slide 9 shows what breaks it. ${TAG} = our assumption.</p>
+    Slide 9 shows the cases that break it. ${TAG} = our assumption.</p>
 </div>
 <div class="cover-stub">
   ${stamp('delivered', `Cartly earns ${tk(input(m, 'delivered_tk'))}`, 'first')}

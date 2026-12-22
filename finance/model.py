@@ -18,6 +18,7 @@ CUSTOMERS = 1_100_000
 CASH_IN_BANK = 48
 ORDER_VALUE_TK, DELIVERY_FEE_TK = 1_500, 50
 SUPPORT_TK = 12                                   # customer support per delivered order
+PAYMENT_TK, CASH_PAYMENT_TK = 20, 19              # payment handling: average in the Tk 63, and a cash order's own
 TRIAL_CALLED_FAILURE, TRIAL_OTHER_FAILURE = 0.14, 0.18
 REGIONS = [("dhaka", "Dhaka", 0.46, 0.16), ("chattogram", "Chattogram", 0.14, 0.21), ("other", "Other districts", 0.40, 0.26)]
 
@@ -230,6 +231,8 @@ def _facts(i: Inputs) -> dict:
         "cod_with_fee_tk": _result_tk(i, i.cod_failure) + i.cod_fee_tk * (1 - i.cod_failure),
         "break_even_with_fee": (i.delivered_tk + i.cod_fee_tk) / (rescued_tk + i.cod_fee_tk),
         "fee_share_of_basket": i.cod_fee_tk / (ORDER_VALUE_TK + DELIVERY_FEE_TK),
+        "payment_tk": PAYMENT_TK, "cash_payment_tk": CASH_PAYMENT_TK,
+        "cod_result_at_cash_cost_tk": _result_tk(replace(i, delivered_tk=i.delivered_tk + PAYMENT_TK - CASH_PAYMENT_TK), i.cod_failure),
         "groups": [{"id": gid, "label": label, "cut": cut, "share": share, "failure": failure, "result_tk": _result_tk(i, failure)}
                    for gid, label, cut, share, failure in groups],
     }
@@ -335,15 +338,15 @@ def _alternatives(i: Inputs) -> dict:
     prepaid_delivered = i.prepaid_orders * (1 - i.prepaid_failure)
     # The riskiest 20% of COD orders are assumed to hold 40% of COD failures.
     good_blocked = i.cod_orders * 0.20 - i.cod_orders * i.cod_failure * 0.40
-    blind_cut = replace(i, marketing_cut=0.25, first_time_lost=0.25, repeats_per_lost=1.42, effect_multiplier=0,
-                        seller_charge_share=0, messages_per_order=0, call_orders=0, address_checks=0,
-                        ml_engineers=0, data_scientists=0, cloud=0)
+    # The plan's ad cut and fee without the engine: it loses the same buyers the plan assumes, no more.
+    no_engine = replace(i, effect_multiplier=0, seller_charge_share=0, messages_per_order=0, call_orders=0,
+                        address_checks=0, ml_engineers=0, data_scientists=0, cloud=0)
     return {
         "call_everyone": {"value_tk": i.cod_failure * trial_effect * (i.delivered_tk + i.failed_cost_tk), "cost_tk": float(i.call_tk)},
         "prepaid_only_max_leavers": 1 - (VOLUME_TARGET - prepaid_delivered) / (i.cod_orders * (1 - i.prepaid_failure)),
         "block_top20": {"good_orders_lost": round(good_blocked), "delivered": round(delivered - good_blocked)},
         "chatbot_max_saving": SUPPORT_TK * delivered / CRORE,
-        "fee_without_engine": _outcome(blind_cut),
+        "fee_without_engine": _outcome(no_engine),
         "bigger_cut_no_fee": _outcome(replace(i, marketing_cut=0.40, first_time_lost=0.12, **WITHOUT["fee"])),
     }
 

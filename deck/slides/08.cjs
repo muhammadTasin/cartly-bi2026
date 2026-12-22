@@ -25,15 +25,14 @@ module.exports = (m) => {
   return {
     topic: 6,
     className: 's8',
-    // The second tag follows the comma, as a footnote mark would.
-    headline: `${A(crore(budget.ask))} brings the loss to ${A(`${crore(base.loss)},`)} just under the target`,
-    source: `Case sections 3 and 4 for the starting loss and unit costs. ${TAG} = our assumption. Steps are rounded, so they can differ from the total by 0.01. Workings in the financial model.`,
+    headline: `${crore(budget.ask)} brings the loss to ${crore(base.loss)}, just under the target`,
+    source: `Case sections 3 and 4 for the starting loss and unit costs. ${TAG} = our assumption. Steps are rounded, so they can differ from the total by 0.01. Effects behind each step: slide 7.`,
     body: `
 <div class="s8-chart">
   ${bridge(m.bridge, targets.loss)}
   <p class="take">Take away any one of the four levers<br>and the loss target is missed.</p>
 </div>
-<div class="s8-budget">
+<div class="s8-budget" data-assumed>
   ${table(rows, { head: ['First 12 months', `Tk crore${TAG}`], align: ['l', 'r'] })}
   <p class="running">From month 12 it costs ${A(crore(m.base.running))} a${NB}year, already inside the${NB}${num(base.loss)}:
     team${running('team')}, messages${running('messages')}, calls${running('calls')},

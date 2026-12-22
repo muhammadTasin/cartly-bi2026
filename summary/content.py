@@ -35,7 +35,7 @@ def paragraphs(model: dict, team: dict) -> list[tuple[str, str]]:
     cases = {x["id"]: x for x in model["cases"]}
     bridge = {x["id"]: x for x in model["bridge"]}
     groups = {x["id"]: x for x in facts["groups"]}
-    alternatives, checks = model["alternatives"], model["checks"]
+    alternatives, checks, breaks = model["alternatives"], model["checks"], model["breaks"]
 
     floor = f"{targets['delivered'] / 1e6:g} million"
     cod_share_of_failures = inputs["cod_orders"] * inputs["cod_failure"] / inputs["failed"]
@@ -49,7 +49,7 @@ def paragraphs(model: dict, team: dict) -> list[tuple[str, str]]:
         f"{cod_share_of_failures:.0%} of the failures are cash on delivery. A delivered order earns "
         f"{tk(f'{inputs['delivered_tk']:.0f}')} and a failed one costs {tk(f'{inputs['failed_cost_tk']:.0f}')}, so "
         f"orders pay their way only while under {facts['break_even_failure']:.2%} fail. Cash orders fail "
-        f"{inputs['cod_failure']:.0%} of the time, so together they earn nothing. First-time orders fail "
+        f"{inputs['cod_failure']:.0%} of the time, so together they earn almost nothing. First-time orders fail "
         f"{inputs['first_time_failure']:.0%} of the time and lose {tk(f'{-groups['first']['result_tk']:.1f}')} each "
         f"before marketing. Cartly cannot yet tell which part of its {tk(f'{inputs['marketing']:g}')} crore marketing "
         f"brings customers back. Fixing failures alone will not close the gap to the {tk(f'{targets['loss']:g}')} "
@@ -58,8 +58,8 @@ def paragraphs(model: dict, team: dict) -> list[tuple[str, str]]:
         f"today's deliveries are only {facts['volume_headroom_today']:,.0f} above the board's {floor} floor."
     )
     engine = (
-        "Our one priority is an AI engine that asks of every order: will this customer accept the parcel, and come "
-        "back? It uses the answer twice. Before dispatch it picks the best-value action: ship, send a Bangla "
+        "Our one priority is an AI engine that asks of every order: will this customer accept the parcel, and order "
+        "again? It uses the answer twice. Before dispatch it picks the best-value action: ship, send a Bangla "
         f"message, check the address, call, or ask for a {tk('100')} prepayment that comes off the bill. Before "
         "advertising it shows which spending brings customers who accept and return, so we assume "
         f"{inputs['marketing_cut']:.0%} of marketing can be cut where it matters least. Nobody is permanently "
@@ -69,12 +69,13 @@ def paragraphs(model: dict, team: dict) -> list[tuple[str, str]]:
         f"{WORDS.get(hires, hires)} new hires build models. From month 9, we check seller listings for wrong items."
     )
     fee = (
-        f"Separately, we propose one price change: cash orders pay a {tk(f'{inputs['cod_fee_tk']:.0f}')} fee, "
-        f"shown before checkout, and prepaid orders pay none. That is {facts['fee_share_of_basket']:.1%} of an average "
-        f"bill, and we assume it drives off {inputs['fee_leave']:.0%} of cash orders. The fee is pricing, not AI, and "
+        f"Separately, we propose one price change: a {tk(f'{inputs['cod_fee_tk']:.0f}')} fee on cash orders, "
+        f"shown before checkout, none on prepaid. It is {facts['fee_share_of_basket']:.1%} of an average "
+        f"bill; we assume it drives off {inputs['fee_leave']:.0%} of cash orders. The fee is pricing, not AI, and "
         f"the plan needs it: without it the loss would be {tk(f'{bridge['fee']['loss_without']:.2f}')} crore. Nor is "
-        "the fee enough: with it and a blind advertising cut, but no engine, we estimate a loss of "
-        f"{tk(f'{no_engine['loss']:.2f}')} crore and only {no_engine['delivered'] / 1e6:.2f} million deliveries."
+        "the fee enough: with the same advertising cut but no engine, even losing no more customers than we assume, "
+        f"the loss would be {tk(f'{no_engine['loss']:.2f}')} crore, with {no_engine['delivered'] / 1e6:.2f} million "
+        "deliveries."
     )
     cost = (
         f"We estimate the plan needs about {tk(f'{budget['ask']:g}')} crore of the "
@@ -87,19 +88,21 @@ def paragraphs(model: dict, team: dict) -> list[tuple[str, str]]:
         f"On our assumptions the loss at month 12 is {tk(f'{cases['base']['loss']:.2f}')} crore a year, about "
         f"{tk(f'{gain:.1f}')} crore less than last year, with {cases['base']['delivered']:,} deliveries. All three "
         f"targets are met, with only {tk(f'{model['headroom']['loss']:.2f}')} crore and "
-        f"{model['headroom']['delivered']:,} deliveries to spare. That is thin, and our assumed effects are "
-        "ambitious: if our actions work a quarter less well, the loss is "
-        f"{tk(f'{cases['effects_75']['loss']:.2f}')} crore and deliveries miss the floor too. The plan also charges "
+        f"{model['headroom']['delivered']:,} deliveries to spare. That is thin, and our effects are "
+        f"ambitious: actions stop {inputs['unreachable_rescued']:.0%} of unreachable, {inputs['refusals_prevented']:.0%} "
+        f"of refused and {inputs['fakes_stopped']:.0%} of fake-order failures. If actions work a quarter less well, "
+        "the loss is "
+        f"{tk(f'{cases['effects_75']['loss']:.2f}')} crore and deliveries miss too. The plan also charges "
         f"sellers {tk(f'{inputs['seller_charge_tk']:.0f}')} per proven fault, our assumption. That is policy, not "
-        f"AI; without it the loss is {tk(f'{cases['no_seller_charge']['loss']:.2f}')} crore, just over target."
+        f"AI; without it the loss is {tk(f'{cases['no_seller_charge']['loss']:.2f}')} crore, over target."
     )
     tests = (
         "We test before committing the full budget. On past orders, the 20% of cash orders scored riskiest must "
         "hold at least 40% of failures. Then a randomised trial of 40,000 cash orders must show at least "
         f"{checks['points_needed'] * 100:.0f} fewer failures per 100, confirmed once live. A one-month fee test must "
-        f"show the fee drives off no more than about {inputs['fee_leave']:.0%} of cash orders. Advertising held "
-        "back by district until month 9 must show the cut loses no more than our assumed "
-        f"{inputs['first_time_lost']:.0%} of first-time orders, mostly people who would not have returned. A failed "
+        f"show the fee drives off no more than {breaks['fee_leave']['volume']:.1%} of cash orders. Advertising held "
+        "back by district until month 9 must show the cut loses no more than "
+        f"{breaks['first_time_lost']['volume']:.1%} of first-time orders, mostly people who would not have returned. A failed "
         "test stops the money behind it. We ask the board to approve "
         f"{tk(f'{budget['gates'][0]['total']:.2f}')} crore for the first gate: data clean-up and a test on past orders."
     )
