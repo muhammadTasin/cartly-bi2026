@@ -1,0 +1,13 @@
+{
+"synthetic":true,
+"notice":"Synthetic data. Made up for the demo: no real customer, order or campaign.",
+"rule":"value = risk x effect x value_saved_tk - cost_tk. An action is weighed only if its mode is not off and p_fail is at least min_risk. The highest value above 0 wins, a tie goes to the cheaper action, otherwise ship. Prepaid orders always ship. Only an action in auto mode is executed.",
+"modes":["off","watch","auto"],
+"default_mode":"watch",
+"actions":[
+{"id":"message","risk":"p_fail","cost_tk":{"value":0.5,"kind":"case"},"effect":{"value":0.08,"kind":"assumption"},"value_saved_tk":{"value":263,"kind":"case"},"min_risk":{"value":0.0,"kind":"assumption"}},
+{"id":"address","risk":"p_fail * p_unreachable","cost_tk":{"value":4,"kind":"case"},"effect":{"value":0.35,"kind":"assumption"},"value_saved_tk":{"value":263,"kind":"case"},"min_risk":{"value":0.0,"kind":"assumption"}},
+{"id":"call","risk":"p_fail","cost_tk":{"value":15,"kind":"case"},"effect":{"value":0.2222222222222222,"kind":"assumption"},"value_saved_tk":{"value":263,"kind":"case"},"min_risk":{"value":0.0,"kind":"assumption"}},
+{"id":"prepay","risk":"p_fail","cost_tk":{"value":0,"kind":"assumption"},"effect":{"value":0.45,"kind":"assumption"},"value_saved_tk":{"value":200,"kind":"case"},"min_risk":{"value":0.6,"kind":"assumption"}}
+]
+}
