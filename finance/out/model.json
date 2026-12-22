@@ -1,0 +1,738 @@
+{
+  "facts": {
+    "loss": 33.98,
+    "loss_exact": 33.9837,
+    "delivered": 1901760,
+    "failed": 498240,
+    "orders": 2400000,
+    "cod_orders": 1968000,
+    "break_even_failure": 0.2395,
+    "rescued_tk": 263,
+    "stopped_tk": 200,
+    "gap": 7.98,
+    "rescues_needed": 303422,
+    "rescues_needed_share": 0.609,
+    "volume_headroom_today": 1760,
+    "marketing_per_order_tk": 58.3333,
+    "contribution_per_order_tk": 8.4012,
+    "fixed_per_order_tk": 91.6667,
+    "marketing_per_first_order_tk": 166.6667,
+    "repeats_to_pay_back": 9.6942,
+    "repeats_per_customer": 1.4182,
+    "cod_with_fee_tk": 15.08,
+    "break_even_with_fee": 0.2933,
+    "fee_share_of_basket": 0.0129,
+    "groups": [
+      {
+        "id": "cod",
+        "label": "Cash on delivery",
+        "cut": "payment",
+        "share": 0.82,
+        "failure": 0.24,
+        "result_tk": -0.12
+      },
+      {
+        "id": "prepaid",
+        "label": "Prepaid",
+        "cut": "payment",
+        "share": 0.18,
+        "failure": 0.06,
+        "result_tk": 47.22
+      },
+      {
+        "id": "dhaka",
+        "label": "Dhaka",
+        "cut": "region",
+        "share": 0.46,
+        "failure": 0.16,
+        "result_tk": 20.92
+      },
+      {
+        "id": "chattogram",
+        "label": "Chattogram",
+        "cut": "region",
+        "share": 0.14,
+        "failure": 0.21,
+        "result_tk": 7.77
+      },
+      {
+        "id": "other",
+        "label": "Other districts",
+        "cut": "region",
+        "share": 0.4,
+        "failure": 0.26,
+        "result_tk": -5.38
+      },
+      {
+        "id": "first",
+        "label": "First-time customers",
+        "cut": "customer",
+        "share": 0.35,
+        "failure": 0.28,
+        "result_tk": -10.64
+      },
+      {
+        "id": "repeat",
+        "label": "Repeat customers",
+        "cut": "customer",
+        "share": 0.65,
+        "failure": 0.17,
+        "result_tk": 18.29
+      },
+      {
+        "id": "all",
+        "label": "All orders",
+        "cut": "all",
+        "share": 1.0,
+        "failure": 0.2076,
+        "result_tk": 8.4012
+      }
+    ]
+  },
+  "targets": {
+    "loss": 26.0,
+    "delivered": 1900000,
+    "budget": 6.0
+  },
+  "inputs": [
+    {
+      "id": "orders",
+      "label": "Orders placed last year",
+      "value": 2400000,
+      "unit": "orders",
+      "kind": "case"
+    },
+    {
+      "id": "failed",
+      "label": "Failed or returned orders last year",
+      "value": 498240,
+      "unit": "orders",
+      "kind": "case"
+    },
+    {
+      "id": "cod_orders",
+      "label": "Cash on delivery (COD) orders",
+      "value": 1968000,
+      "unit": "orders",
+      "kind": "case"
+    },
+    {
+      "id": "cod_failure",
+      "label": "Share of COD orders that fail",
+      "value": 0.24,
+      "unit": "share",
+      "kind": "case"
+    },
+    {
+      "id": "prepaid_orders",
+      "label": "Prepaid orders",
+      "value": 432000,
+      "unit": "orders",
+      "kind": "case"
+    },
+    {
+      "id": "prepaid_failure",
+      "label": "Share of prepaid orders that fail",
+      "value": 0.06,
+      "unit": "share",
+      "kind": "case"
+    },
+    {
+      "id": "first_time_orders",
+      "label": "Orders from first-time customers",
+      "value": 840000,
+      "unit": "orders",
+      "kind": "case"
+    },
+    {
+      "id": "first_time_failure",
+      "label": "Share of first-time orders that fail",
+      "value": 0.28,
+      "unit": "share",
+      "kind": "case"
+    },
+    {
+      "id": "repeat_failure",
+      "label": "Share of repeat orders that fail",
+      "value": 0.17,
+      "unit": "share",
+      "kind": "case"
+    },
+    {
+      "id": "delivered_tk",
+      "label": "Result of a delivered order",
+      "value": 63,
+      "unit": "Tk",
+      "kind": "case"
+    },
+    {
+      "id": "failed_cost_tk",
+      "label": "Cost of a failed order",
+      "value": 200,
+      "unit": "Tk",
+      "kind": "case"
+    },
+    {
+      "id": "marketing",
+      "label": "Marketing spend a year",
+      "value": 14.0,
+      "unit": "Tk crore",
+      "kind": "case"
+    },
+    {
+      "id": "overheads",
+      "label": "Salaries and other overheads a year",
+      "value": 22.0,
+      "unit": "Tk crore",
+      "kind": "case"
+    },
+    {
+      "id": "refused_share",
+      "label": "Failures: refused at the door or changed mind",
+      "value": 0.35,
+      "unit": "share",
+      "kind": "case"
+    },
+    {
+      "id": "unreachable_share",
+      "label": "Failures: customer unreachable or not at home",
+      "value": 0.3,
+      "unit": "share",
+      "kind": "case"
+    },
+    {
+      "id": "wrong_share",
+      "label": "Failures: wrong or damaged item",
+      "value": 0.2,
+      "unit": "share",
+      "kind": "case"
+    },
+    {
+      "id": "fake_share",
+      "label": "Failures: suspected fake or prank order",
+      "value": 0.15,
+      "unit": "share",
+      "kind": "case"
+    },
+    {
+      "id": "ml_engineer_tk_month",
+      "label": "Machine-learning engineer salary a month",
+      "value": 200000,
+      "unit": "Tk",
+      "kind": "case"
+    },
+    {
+      "id": "data_scientist_tk_month",
+      "label": "Data scientist salary a month",
+      "value": 150000,
+      "unit": "Tk",
+      "kind": "case"
+    },
+    {
+      "id": "message_tk",
+      "label": "SMS or WhatsApp message",
+      "value": 0.5,
+      "unit": "Tk",
+      "kind": "case"
+    },
+    {
+      "id": "call_tk",
+      "label": "Agent confirmation call, per attempt",
+      "value": 15,
+      "unit": "Tk",
+      "kind": "case"
+    },
+    {
+      "id": "address_tk",
+      "label": "Address check, per order",
+      "value": 4,
+      "unit": "Tk",
+      "kind": "case"
+    },
+    {
+      "id": "marketing_cut",
+      "label": "Share of marketing spend cut",
+      "value": 0.25,
+      "unit": "share",
+      "kind": "assumption"
+    },
+    {
+      "id": "first_time_lost",
+      "label": "First-time orders lost through the ad cut",
+      "value": 0.06,
+      "unit": "share",
+      "kind": "assumption"
+    },
+    {
+      "id": "repeats_per_lost",
+      "label": "Repeat orders each lost customer would have placed",
+      "value": 0.355,
+      "unit": "orders",
+      "kind": "assumption"
+    },
+    {
+      "id": "cod_fee_tk",
+      "label": "Cash fee per delivered COD order",
+      "value": 20,
+      "unit": "Tk",
+      "kind": "assumption"
+    },
+    {
+      "id": "fee_leave",
+      "label": "COD orders the cash fee drives off",
+      "value": 0.02,
+      "unit": "share",
+      "kind": "assumption"
+    },
+    {
+      "id": "unreachable_rescued",
+      "label": "Unreachable failures turned into deliveries",
+      "value": 0.3,
+      "unit": "share",
+      "kind": "assumption"
+    },
+    {
+      "id": "refusals_prevented",
+      "label": "Refusals prevented",
+      "value": 0.2,
+      "unit": "share",
+      "kind": "assumption"
+    },
+    {
+      "id": "refusals_delivered_share",
+      "label": "Prevented refusals that are delivered, not cancelled",
+      "value": 0.5,
+      "unit": "share",
+      "kind": "assumption"
+    },
+    {
+      "id": "wrong_prevented",
+      "label": "Wrong or damaged items prevented",
+      "value": 0.25,
+      "unit": "share",
+      "kind": "assumption"
+    },
+    {
+      "id": "fakes_stopped",
+      "label": "Fake orders stopped before dispatch",
+      "value": 0.4,
+      "unit": "share",
+      "kind": "assumption"
+    },
+    {
+      "id": "seller_charge_share",
+      "label": "Remaining seller-fault failures charged to the seller",
+      "value": 0.5,
+      "unit": "share",
+      "kind": "assumption"
+    },
+    {
+      "id": "seller_charge_tk",
+      "label": "Charge to the seller per proven fault",
+      "value": 100,
+      "unit": "Tk",
+      "kind": "assumption"
+    },
+    {
+      "id": "messages_per_order",
+      "label": "Messages per order",
+      "value": 2,
+      "unit": "messages",
+      "kind": "assumption"
+    },
+    {
+      "id": "call_orders",
+      "label": "Orders that get an agent call",
+      "value": 150000,
+      "unit": "orders",
+      "kind": "assumption"
+    },
+    {
+      "id": "call_attempts",
+      "label": "Call attempts per called order",
+      "value": 1.3,
+      "unit": "attempts",
+      "kind": "assumption"
+    },
+    {
+      "id": "address_checks",
+      "label": "Orders that get an address check",
+      "value": 400000,
+      "unit": "orders",
+      "kind": "assumption"
+    },
+    {
+      "id": "ml_engineers",
+      "label": "Machine-learning engineers hired",
+      "value": 2,
+      "unit": "people",
+      "kind": "assumption"
+    },
+    {
+      "id": "data_scientists",
+      "label": "Data scientists hired",
+      "value": 1,
+      "unit": "people",
+      "kind": "assumption"
+    },
+    {
+      "id": "cloud",
+      "label": "Cloud, model API and monitoring a year",
+      "value": 0.3,
+      "unit": "Tk crore",
+      "kind": "assumption"
+    },
+    {
+      "id": "effect_multiplier",
+      "label": "Strength of failure effects against the plan",
+      "value": 1.0,
+      "unit": "multiple",
+      "kind": "assumption"
+    },
+    {
+      "id": "good_orders_lost",
+      "label": "Good orders put off by our checks",
+      "value": 0,
+      "unit": "orders",
+      "kind": "assumption"
+    },
+    {
+      "id": "switch_to_prepaid",
+      "label": "Paying COD deliveries that switch to prepaid",
+      "value": 0.0,
+      "unit": "share",
+      "kind": "assumption"
+    },
+    {
+      "id": "effects_on_prepaid",
+      "label": "Actions before dispatch also work on prepaid orders",
+      "value": true,
+      "unit": "yes/no",
+      "kind": "assumption"
+    }
+  ],
+  "cases": [
+    {
+      "id": "base",
+      "label": "Base",
+      "loss": 25.6866,
+      "delivered": 1904143,
+      "meets_loss": true,
+      "meets_volume": true
+    },
+    {
+      "id": "effects_75",
+      "label": "Failure effects 25% weaker",
+      "loss": 26.4567,
+      "delivered": 1883497,
+      "meets_loss": false,
+      "meets_volume": false
+    },
+    {
+      "id": "effects_50",
+      "label": "Failure effects half",
+      "loss": 27.2268,
+      "delivered": 1862851,
+      "meets_loss": false,
+      "meets_volume": false
+    },
+    {
+      "id": "reorder_average",
+      "label": "Lost customers would have reordered like the average",
+      "loss": 25.9156,
+      "delivered": 1858701,
+      "meets_loss": true,
+      "meets_volume": false
+    },
+    {
+      "id": "fee_loses_4",
+      "label": "Fee drives off 4% of COD orders",
+      "loss": 25.7971,
+      "delivered": 1873475,
+      "meets_loss": true,
+      "meets_volume": false
+    },
+    {
+      "id": "cut_loses_10",
+      "label": "Ad cut loses 10% of first-time orders",
+      "loss": 25.8056,
+      "delivered": 1868649,
+      "meets_loss": true,
+      "meets_volume": false
+    },
+    {
+      "id": "no_seller_charge",
+      "label": "No seller charge",
+      "loss": 26.0405,
+      "delivered": 1904143,
+      "meets_loss": false,
+      "meets_volume": true
+    },
+    {
+      "id": "no_fee",
+      "label": "No cash fee",
+      "loss": 28.6194,
+      "delivered": 1934812,
+      "meets_loss": false,
+      "meets_volume": true
+    },
+    {
+      "id": "no_ad_cut",
+      "label": "No ad cut",
+      "loss": 29.008,
+      "delivered": 1957385,
+      "meets_loss": false,
+      "meets_volume": true
+    }
+  ],
+  "base": {
+    "rescued": 82584,
+    "stopped": 44831,
+    "ship_failure": 0.1532,
+    "contribution": 5.1062,
+    "fee_income": 2.9951,
+    "seller_recovery": 0.3539,
+    "running": 1.6418,
+    "first_lost": 50400,
+    "repeat_lost": 17892,
+    "fee_leavers": 38240,
+    "contribution_per_order_tk": 22.2643,
+    "contribution_with_fee_per_order_tk": 35.3236,
+    "running_per_order_tk": 7.1588,
+    "running_per_order_double_tk": 5.0659,
+    "runway_months_now": 16.9511,
+    "runway_months_after": 22.4242
+  },
+  "headroom": {
+    "loss": 0.3134,
+    "delivered": 4143
+  },
+  "bridge": [
+    {
+      "id": "today",
+      "label": "Last year",
+      "value": 33.9837,
+      "kind": "level"
+    },
+    {
+      "id": "dispatch",
+      "label": "Actions before dispatch",
+      "value": -2.448,
+      "kind": "step",
+      "lever": "engine",
+      "loss_without": 28.2274
+    },
+    {
+      "id": "ads",
+      "label": "Ad cut chosen by the engine",
+      "value": -3.5209,
+      "kind": "step",
+      "lever": "engine",
+      "loss_without": 29.008
+    },
+    {
+      "id": "fee",
+      "label": "Tk 20 cash fee",
+      "value": -2.9956,
+      "kind": "step",
+      "lever": "pricing",
+      "loss_without": 28.6194
+    },
+    {
+      "id": "sellers",
+      "label": "Seller checks and Tk 100 charge",
+      "value": -0.9745,
+      "kind": "step",
+      "lever": "seller",
+      "loss_without": 26.6982
+    },
+    {
+      "id": "running",
+      "label": "Running costs",
+      "value": 1.6418,
+      "kind": "step",
+      "lever": "cost",
+      "loss_without": null
+    },
+    {
+      "id": "month12",
+      "label": "Month 12",
+      "value": 25.6866,
+      "kind": "level"
+    }
+  ],
+  "running_costs": [
+    {
+      "id": "team",
+      "label": "New hires: machine-learning engineers and data scientist",
+      "value": 0.66
+    },
+    {
+      "id": "messages",
+      "label": "SMS and WhatsApp messages",
+      "value": 0.2293
+    },
+    {
+      "id": "calls",
+      "label": "Agent calls",
+      "value": 0.2925
+    },
+    {
+      "id": "address",
+      "label": "Address checks",
+      "value": 0.16
+    },
+    {
+      "id": "cloud",
+      "label": "Cloud, model API and monitoring",
+      "value": 0.3
+    }
+  ],
+  "budget": {
+    "one_off": [
+      {
+        "id": "data",
+        "label": "Data clean-up and integration",
+        "value": 0.6
+      },
+      {
+        "id": "labels",
+        "label": "Labelled Bangla address and listing data",
+        "value": 0.2
+      },
+      {
+        "id": "seller_tool",
+        "label": "Seller tool",
+        "value": 0.25
+      },
+      {
+        "id": "app",
+        "label": "App, WhatsApp and fee display",
+        "value": 0.2
+      },
+      {
+        "id": "trials",
+        "label": "Trials",
+        "value": 0.2
+      },
+      {
+        "id": "training",
+        "label": "Training",
+        "value": 0.1
+      },
+      {
+        "id": "privacy",
+        "label": "Privacy and security review",
+        "value": 0.1
+      },
+      {
+        "id": "contingency",
+        "label": "Contingency",
+        "value": 0.35
+      }
+    ],
+    "one_off_total": 2.0,
+    "ramp_running": 1.5,
+    "ask": 3.5,
+    "gates": [
+      {
+        "id": "g0",
+        "months": "0-2",
+        "one_off": 0.6,
+        "running": 0.2,
+        "total": 0.8
+      },
+      {
+        "id": "g1",
+        "months": "2-4",
+        "one_off": 0.7,
+        "running": 0.25,
+        "total": 0.95
+      },
+      {
+        "id": "g2",
+        "months": "4-6",
+        "one_off": 0.15,
+        "running": 0.25,
+        "total": 0.4
+      },
+      {
+        "id": "g3",
+        "months": "6-9",
+        "one_off": 0.25,
+        "running": 0.4,
+        "total": 0.65
+      },
+      {
+        "id": "g4",
+        "months": "9-12",
+        "one_off": 0.3,
+        "running": 0.4,
+        "total": 0.7
+      }
+    ]
+  },
+  "breaks": {
+    "effect_shortfall": {
+      "volume": 0.0502,
+      "loss": 0.1017
+    },
+    "fee_leave": {
+      "volume": 0.0227,
+      "loss": 0.0767
+    },
+    "first_time_lost": {
+      "volume": 0.0647,
+      "loss": 0.1653
+    },
+    "repeats_per_lost": {
+      "volume": 0.4521,
+      "loss": 1.8125
+    },
+    "good_orders_lost": {
+      "volume": 4143,
+      "loss": 39811
+    },
+    "switch_to_prepaid": {
+      "loss": 0.1046
+    }
+  },
+  "calls": {
+    "trial_value_tk": 10.52,
+    "break_even_points": 0.057,
+    "break_even_risk_1": 0.2567,
+    "break_even_risk_1_3": 0.3337,
+    "share_of_cod_called": 0.0801
+  },
+  "alternatives": {
+    "call_everyone": {
+      "value_tk": 14.0267,
+      "cost_tk": 15.0
+    },
+    "prepaid_only_max_leavers": 0.1924,
+    "block_top20": {
+      "good_orders_lost": 204672,
+      "delivered": 1697088
+    },
+    "chatbot_max_saving": 2.2821,
+    "fee_without_engine": {
+      "loss": 28.4782,
+      "delivered": 1479475
+    },
+    "bigger_cut_no_fee": {
+      "loss": 26.6161,
+      "delivered": 1880672
+    }
+  },
+  "checks": {
+    "no_effect_on_prepaid": {
+      "loss": 25.8222,
+      "delivered": 1900995
+    },
+    "dispatch_share_of_failures": 0.22,
+    "dispatch_points": 0.0528,
+    "points_needed": 0.0502,
+    "extra_delivery_points": 0.03,
+    "switch_pays_points": 0.0627
+  }
+}
