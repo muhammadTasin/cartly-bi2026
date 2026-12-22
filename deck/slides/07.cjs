@@ -5,6 +5,9 @@ const { arrowRight } = require('../charts.cjs')
 // Case figures that model.json does not carry: the order value plus the delivery fee, and the commission.
 const BASKET_TK = 1550
 const COMMISSION = '12%'
+// Outside evidence on cash fees in India (Forbes India, October 2025; ProfitBox360, September 2026). Not our figures.
+// The deck fonts have no rupee sign.
+const INDIA = { low: 5, high: 10, typical: 39, fewerCheckouts: '5.1%' }
 
 module.exports = (m) => {
   const { facts, targets, alternatives: alt } = m
@@ -22,7 +25,7 @@ module.exports = (m) => {
   claim(input(m, 'seller_charge_share') === 0.5, 'sellers pay for half the rest')
 
   const fee = tk(input(m, 'cod_fee_tk'))
-  const effect = (id) => pct(input(m, id))
+  const rupees = (n) => `Rs${NB}${n}`
   const million = (n) => `${(n / 1e6).toFixed(2)}${NB}million`
   const thousand = (n) => (Math.round(n / 1000) * 1000).toLocaleString('en-US')
   const row = (id, name, kind, className) => [name, `<span class="kind kind--${className}">${kind}</span>`,
@@ -32,7 +35,7 @@ module.exports = (m) => {
     topic: 5,
     className: 's7',
     headline: 'Prediction and price are both needed: neither reaches the target alone',
-    source: `Case sections 3 and 4; our calculation. ${TAG} = our assumption.`,
+    source: `Case sections 3 and 4; our calculation. Fees in India: Forbes India, October 2025; ProfitBox360, September 2026. ${TAG} = our assumption.`,
     body: `
 <div class="s7-top">
   <div class="s7-levers" data-assumed>
@@ -43,10 +46,9 @@ module.exports = (m) => {
       row('fee', `${fee} fee on cash orders, none on prepaid`, 'pricing, not AI', 'other'),
       row('sellers', `Seller checks, ${tk(input(m, 'seller_charge_tk'))} on proven faults`, 'checks and policy', 'other'),
     ], { head: ['Lever', 'Kind', 'Worth', 'Loss without it'], align: ['l', 'l', 'r', 'r'] })}
-    <p class="effects" data-assumed>Actions stop ${effect('unreachable_rescued')} of unreachable, ${effect('refusals_prevented')} of refused and
-      ${effect('fakes_stopped')} of fake-order failures. Seller checks stop ${effect('wrong_prevented')} of wrong items; sellers pay for half the rest.${TAG}</p>
     <p class="under"><b>Take any one away and the loss is above the ${tk(targets.loss)} crore target.</b><br>
-      Levers overlap, so the columns do not subtract exactly. Commission stays ${COMMISSION}.</p>
+      Levers overlap, so the columns do not subtract exactly. Commission stays ${COMMISSION}.<br>
+      Seller checks stop some wrong items; ${A('sellers pay for half the rest')}.</p>
   </div>
   <div class="s7-cash">
     <h3>Why cash should pay its way</h3>
@@ -54,8 +56,9 @@ module.exports = (m) => {
     <p class="what">a cash order at ${pct(input(m, 'cod_failure'))} failures, without and with the fee</p>
     <ul>
       <li>It then pays its way up to ${A(pct(facts.break_even_with_fee, 1))} failures, not ${pct(facts.break_even_failure, 2)}.</li>
-      <li>The fee is ${A(pct(facts.fee_share_of_basket, 1))} of an average ${tk(BASKET_TK)} bill, the same whatever the score, shown before checkout and never added at the door.</li>
-      <li>It also gives a reason to prepay.</li>
+      <li>The fee is ${A(pct(facts.fee_share_of_basket, 1))} of an average ${tk(BASKET_TK)} bill, the same whatever the score, shown before checkout, never added at the door.</li>
+      <li data-outside>In India, large platforms reportedly charge ${rupees(INDIA.low)} to ${INDIA.high}. One consultancy reports
+        ${INDIA.fewerCheckouts} fewer checkouts, typically with a ${rupees(INDIA.typical)} fee. <b>So we test ours first.</b></li>
     </ul>
   </div>
 </div>

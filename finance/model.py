@@ -112,6 +112,7 @@ class Result:
     fee_leavers: float
     orders: float
     ship_failure: float     # share of shipped orders that fail
+    reasons: dict           # failure reason -> (before our actions, delivered instead, stopped before dispatch)
 
 
 def _running_parts(i: Inputs, orders: float) -> dict[str, float]:
@@ -122,6 +123,23 @@ def _running_parts(i: Inputs, orders: float) -> dict[str, float]:
             "calls": i.call_orders * i.call_attempts * i.call_tk / CRORE,
             "address": i.address_checks * i.address_tk / CRORE,
             "cloud": i.cloud}
+
+
+def _effects(i: Inputs, failed: float, reachable: float) -> dict[str, tuple[float, float, float]]:
+    """For each failure reason: (failures before our actions, turned into deliveries, stopped before dispatch).
+
+    `reachable` are the failures our actions before dispatch can touch. Wrong items are a seller check, so they use
+    every failure.
+    """
+    unreachable = reachable * i.unreachable_share * i.unreachable_rescued * i.effect_multiplier
+    refusals = reachable * i.refused_share * i.refusals_prevented * i.effect_multiplier
+    fakes = reachable * i.fake_share * i.fakes_stopped * i.effect_multiplier
+    wrong = failed * i.wrong_share * i.wrong_prevented * i.effect_multiplier
+    return {"unreachable": (failed * i.unreachable_share, unreachable, 0.0),
+            "refused": (failed * i.refused_share, refusals * i.refusals_delivered_share,
+                        refusals * (1 - i.refusals_delivered_share)),
+            "wrong": (failed * i.wrong_share, wrong, 0.0),
+            "fake": (failed * i.fake_share, 0.0, fakes)}
 
 
 def run(i: Inputs = Inputs()) -> Result:
@@ -141,13 +159,11 @@ def run(i: Inputs = Inputs()) -> Result:
     reachable = failed
     if not i.effects_on_prepaid:
         reachable -= (i.prepaid_orders - lost * i.prepaid_orders / i.orders) * i.prepaid_failure
-    unreachable = reachable * i.unreachable_share * i.unreachable_rescued * i.effect_multiplier
-    refusals = reachable * i.refused_share * i.refusals_prevented * i.effect_multiplier
-    fakes = reachable * i.fake_share * i.fakes_stopped * i.effect_multiplier
-    wrong = failed * i.wrong_share * i.wrong_prevented * i.effect_multiplier
-    wrong_left = failed * i.wrong_share - wrong
-    rescued = unreachable + refusals * i.refusals_delivered_share + wrong
-    stopped = refusals * (1 - i.refusals_delivered_share) + fakes
+    reasons = _effects(i, failed, reachable)
+    rescued = sum(delivered_instead for _, delivered_instead, _ in reasons.values())
+    stopped = sum(cancelled for _, _, cancelled in reasons.values())
+    wrong_before, wrong, _ = reasons["wrong"]
+    wrong_left = wrong_before - wrong
     # 4. Deliveries and income. Good orders put off by checks leave deliveries only.
     delivered += rescued - i.good_orders_lost
     failed -= rescued + stopped
@@ -161,7 +177,7 @@ def run(i: Inputs = Inputs()) -> Result:
     return Result(loss=loss, delivered=delivered, failed=failed, rescued=rescued, rescued_wrong=wrong, stopped=stopped,
                   contribution=contribution, fee_income=fee_income, seller_recovery=seller_recovery, running=running,
                   first_lost=first_lost, repeat_lost=repeat_lost, fee_leavers=fee_leavers, orders=orders,
-                  ship_failure=failed / (delivered + failed))
+                  ship_failure=failed / (delivered + failed), reasons=reasons)
 
 
 def targets_met(loss: float, delivered: float) -> tuple[bool, bool]:
@@ -253,6 +269,27 @@ def _base(i: Inputs, r: Result) -> dict:
         "runway_months_now": CASH_IN_BANK / PUBLISHED_LOSS * 12,
         "runway_months_after": CASH_IN_BANK / r.loss * 12,
     }
+
+
+def _reasons(r: Result) -> dict:
+    """Month 12 failures by reason, orders a year. Totals are rounded from the unrounded sums, so they equal base."""
+    rows = [{"id": reason, "failed": round(failed), "rescued": round(rescued), "stopped": round(stopped)}
+            for reason, (failed, rescued, stopped) in r.reasons.items()]
+    return {"rows": rows, "total": {"failed": round(sum(failed for failed, _, _ in r.reasons.values())),
+                                    "rescued": round(r.rescued), "stopped": round(r.stopped)}}
+
+
+def _cash(i: Inputs, r: Result) -> dict:
+    """Cash left at month 12, Tk crore, and months the cash lasts from today, after the one-off spend.
+
+    "even": the loss falls evenly through the first year. "late": the savings arrive only at month 12, so the year
+    loses what last year lost plus the running costs of the ramp. After month 12 the month-12 loss applies.
+    """
+    one_off = sum(sum(by_gate) for _, _, by_gate in ONE_OFF)
+    before = _last_year_loss(i)
+    first_year = {"even": (before + r.loss) / 2, "late": before + sum(GATE_RUNNING)}
+    return {case: {"left": CASH_IN_BANK - loss - one_off, "months": 12 + (CASH_IN_BANK - loss - one_off) / r.loss * 12}
+            for case, loss in first_year.items()}
 
 
 def _bridge(i: Inputs, r: Result) -> list[dict]:
@@ -398,6 +435,8 @@ def build() -> dict:
                     "kind": f.metadata["kind"]} for f in fields(Inputs)],
         "cases": cases,
         "base": _base(i, r),
+        "reasons": _reasons(r),
+        "cash": _cash(i, r),
         "headroom": {"loss": LOSS_TARGET - r.loss, "delivered": round(r.delivered - VOLUME_TARGET)},
         "bridge": _bridge(i, r),
         "running_costs": _running_costs(i, r),

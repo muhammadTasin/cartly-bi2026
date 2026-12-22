@@ -25,6 +25,31 @@ def test_base_detail():
     assert r.ship_failure == pytest.approx(0.1532, abs=0.0001)
     assert [round(x) for x in (r.rescued, r.stopped, r.first_lost, r.repeat_lost, r.fee_leavers)] == [82_584, 44_831, 50_400, 17_892, 38_240]
 
+def test_reasons_split_the_base_case_and_add_up():
+    m = build(); rows, total = m["reasons"]["rows"], m["reasons"]["total"]
+    assert [(x["id"], x["failed"], x["rescued"], x["stopped"]) for x in rows] == [
+        ("unreachable", 141_573, 42_472, 0), ("refused", 165_168, 16_517, 16_517), ("wrong", 94_382, 23_595, 0),
+        ("fake", 70_786, 0, 28_315)]
+    assert (total["rescued"], total["stopped"]) == (m["base"]["rescued"], m["base"]["stopped"])
+    for key in ("failed", "rescued", "stopped"):      # each row is rounded on its own
+        assert total[key] == pytest.approx(sum(x[key] for x in rows), abs=2), key
+
+@pytest.mark.parametrize("cid,label,inputs", CASES)
+def test_reasons_are_what_run_adds_up(cid, label, inputs):
+    r = run(inputs); before, rescued, stopped = (sum(x) for x in zip(*r.reasons.values()))
+    assert (rescued, stopped) == (r.rescued, r.stopped)
+    assert before == pytest.approx(r.failed + r.rescued + r.stopped)     # the four reasons are all the failures
+
+def test_cash_left_if_the_loss_falls_evenly_through_the_first_year():
+    # 48 - (33.984 + 25.687) / 2 - 2.00 one-off, then 12 months plus what is left at the month-12 loss.
+    even = build()["cash"]["even"]
+    assert even["left"] == pytest.approx(16.16, abs=0.01) and even["months"] == pytest.approx(19.55, abs=0.01)
+
+def test_cash_left_if_the_savings_arrive_only_at_month_12():
+    # 48 - (33.984 + 1.50 running costs during the ramp) - 2.00 one-off.
+    late = build()["cash"]["late"]
+    assert late["left"] == pytest.approx(10.52, abs=0.01) and late["months"] == pytest.approx(16.91, abs=0.01)
+
 def test_a_miss_that_rounds_to_the_target_is_still_a_miss():
     assert targets_met(26.004, 1_899_999.6) == (False, False) and targets_met(26.0, 1_900_000) == (True, True)
 
@@ -116,7 +141,7 @@ def assert_reads_as(actual, shown, path):
 
 def test_contract_keys_and_values():
     m = build(); shown = json.loads(CONTRACT, parse_float=Decimal)
-    assert set(m) == set(shown) | {"inputs", "cases", "bridge", "running_costs", "budget"}
+    assert set(m) == set(shown) | {"inputs", "cases", "bridge", "running_costs", "budget", "reasons", "cash"}
     for section, want in shown.items():
         actual = dict(m[section])
         if section == "facts": actual.pop("groups")

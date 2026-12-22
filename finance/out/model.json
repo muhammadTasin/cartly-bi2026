@@ -506,6 +506,49 @@
     "runway_months_now": 16.9511,
     "runway_months_after": 22.4242
   },
+  "reasons": {
+    "rows": [
+      {
+        "id": "unreachable",
+        "failed": 141573,
+        "rescued": 42472,
+        "stopped": 0
+      },
+      {
+        "id": "refused",
+        "failed": 165168,
+        "rescued": 16517,
+        "stopped": 16517
+      },
+      {
+        "id": "wrong",
+        "failed": 94382,
+        "rescued": 23595,
+        "stopped": 0
+      },
+      {
+        "id": "fake",
+        "failed": 70786,
+        "rescued": 0,
+        "stopped": 28315
+      }
+    ],
+    "total": {
+      "failed": 471909,
+      "rescued": 82584,
+      "stopped": 44831
+    }
+  },
+  "cash": {
+    "even": {
+      "left": 16.1649,
+      "months": 19.5517
+    },
+    "late": {
+      "left": 10.5163,
+      "months": 16.9129
+    }
+  },
   "headroom": {
     "loss": 0.3134,
     "delivered": 4143

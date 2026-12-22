@@ -20,9 +20,10 @@ FONT = "Times New Roman"
 MUST_CONTAIN = ["33.98", "23.95%", "25.69", "1,904,143", "4,143", "26.46", "28.62", "26.04", "3.5", "1.64",
                 "our assumptions", "pricing, not AI", "earn almost nothing", "and order again?", "27.60", "1.82 million",
                 "no more than 2.3% of cash orders", "no more than 6.5% of first-time orders",
-                "30% of unreachable, 20% of refused and 40% of fake-order failures"]
-# Numbers that are not in model.json: the case's 14 engineers, and the policy and roadmap choices from the design spec.
-TYPED = {"100", "14", "9", "12", "20%", "40%", "40,000"}
+                "30% of unreachable, 20% of refused and 40% of fake orders"]
+# Numbers that are not in model.json: the case's 14 engineers, the policy and roadmap choices from the design spec, the
+# legal limit on advance payment (10%), the year of the data protection Act, and one Indian seller's published results.
+TYPED = {"100", "14", "9", "12", "20%", "40%", "70,000", "10%", "2026", "12.6%", "56%"}
 
 
 @pytest.fixture(scope="module")

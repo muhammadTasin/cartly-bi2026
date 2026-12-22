@@ -72,6 +72,24 @@ def test_one_changed_number_fails_and_names_the_deck_and_the_number(old, new, sh
     assert not any("summary" in text for text in found), found
 
 
+@pytest.mark.parametrize("words", ["Published results from one Indian tool seller start at 12.6%.",
+                                   "GoKwik reports 12.6% fewer returns.", "One consultancy reports 5.1% fewer checkouts."])
+def test_an_outside_figure_passes_beside_its_source(words):
+    assert fails(check.check_figures(documents(deck=f"{passage(MODEL)} {words}"), MODEL)) == []
+
+
+@pytest.mark.parametrize("words, shown", [
+    ("Our actions prevent 12.6% of failures.", "12.6"),
+    ("The fee drives off 5.1% of cash orders.", "5.1"),
+    ("One Indian seller put the loss at 12.6 crore.", "12.6"),        # quoted as a percentage only
+    ("One consultancy reports 12.6% fewer checkouts.", "12.6"),       # the other source's words
+    (f"Published results from one Indian tool seller. {'word ' * 60}We expect 12.6%.", "12.6"),
+])
+def test_an_outside_figure_away_from_its_source_fails(words, shown):
+    found = fails(check.check_figures(documents(deck=f"{passage(MODEL)} {words}"), MODEL))
+    assert any(f"deck page 1 shows {shown}," in text for text in found), found
+
+
 def test_a_number_changed_to_another_model_figure_is_still_missed_from_the_deck():
     cases = {c["id"]: c for c in MODEL["cases"]}
     deck = passage(MODEL).replace(f"{cases['base']['loss']:.2f}", f"{cases['cut_loses_10']['loss']:.2f}")
@@ -205,7 +223,7 @@ def test_two_case_names_swapped_on_slide_9_fail(real):
 @pytest.mark.parametrize("name, page, swaps, expect", [
     ("deck", 8, [("riskiest 20%", "riskiest 30%")], "pass line"),
     ("deck", 8, [("at least 40% of failures", "at least 30% of failures")], "pass line"),
-    ("deck", 8, [("40,000 cash orders", "4,000 cash orders")], "trial size"),
+    ("deck", 8, [("70,000 cash orders", "7,000 cash orders")], "trial size"),
     ("deck", 8, [("Under 5 fewer per 100", "Under 3 fewer per 100")], "fewer per 100"),
     ("deck", 8, [("Under 5 fewer per 100", "Above 5 fewer per 100")], "fewer per 100"),
     ("deck", 8, [("Above 2.3%", "Under 2.3%")], "fee limits"),
@@ -215,7 +233,7 @@ def test_two_case_names_swapped_on_slide_9_fail(real):
     ("deck", 8, [("Above 7.7%", "Above 6.5%")], "fee limits"),
     ("deck", 8, [("Above 2.3%", "Above X"), ("Above 7.7%", "Above 2.3%"), ("Above X", "Above 7.7%")], "fee limits"),
     ("summary docx", 0, [("at least 40% of failures", "at least 30% of failures")], "pass line"),
-    ("summary docx", 0, [("40,000 cash orders", "14,000 cash orders")], "trial size"),
+    ("summary docx", 0, [("70,000 cash orders", "17,000 cash orders")], "trial size"),
     ("summary PDF", 1, [("at least 5 fewer failures", "at least 3 fewer failures")], "fewer per 100"),
     ("summary PDF", 1, [("no more than 2.3%", "about 2.3%")], "fee limit"),
 ])
@@ -287,7 +305,7 @@ def test_the_lock_file_word_keeps_while_the_summary_is_open_is_allowed(folder):
 
 def deck_facts():
     pages = ["Cover"] + [f"{topic}\nbody" for topic in check.TOPICS]
-    pages += ["more", "more", "How we used AI tools, such as Claude. SalesBondhu, an earlier product."]
+    pages += ["more", "more", "How we used AI tools, such as Claude and ChatGPT. SalesBondhu, an earlier product."]
     return pages, [(960.0, 540.0)] * 12, [("AAAAAA+ArchivoNarrow-Bold", True), ("BAAAAA+AnekBanglaMedium-Medium", True)]
 
 
@@ -303,7 +321,8 @@ def test_a_good_deck_passes():
     (lambda p, s, f: (p[:4] + [p[5], p[4]] + p[6:], s, f), "topics"),
     (lambda p, s, f: (p[:-1] + ["How we used AI tools."], s, f), "SalesBondhu"),
     (lambda p, s, f: (p[:-1] + ["SalesBondhu."], s, f), "AI tools"),
-    (lambda p, s, f: (p[:-1] + ["How we used AI tools. SalesBondhu."], s, f), "Claude"),
+    (lambda p, s, f: (p[:-1] + ["How we used AI tools. ChatGPT. SalesBondhu."], s, f), "Claude"),
+    (lambda p, s, f: (p[:-1] + ["How we used AI tools. Claude. SalesBondhu."], s, f), "ChatGPT"),
 ])
 def test_a_spoiled_deck_fails(spoil, expect):
     found = fails(check.check_deck(*spoil(*deck_facts())))

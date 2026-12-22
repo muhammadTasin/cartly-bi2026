@@ -122,8 +122,8 @@ function Details({ row, lang }: { row: OrderRow; lang: 'en' | 'bn' }) {
         {action === 'prepay' ? (
           <p className="mt-1 text-sm">
             {t(
-              'The order is held, not blocked. The customer can confirm, pay Tk 100 ahead (taken off the bill) or talk to a person.',
-              'অর্ডারটি হোল্ডে রাখা হয়, ব্লক করা হয় না। ক্রেতা অর্ডার নিশ্চিত করতে পারেন, ৳১০০ অগ্রিম দিতে পারেন (বিল থেকে বাদ যাবে) বা একজন কর্মীর সঙ্গে কথা বলতে পারেন।',
+              'The order is held, not blocked. The customer can confirm, pay ahead up to Tk 100, never above 10% of the price (taken off the bill), or talk to a person.',
+              'অর্ডারটি হোল্ডে রাখা হয়, ব্লক করা হয় না। ক্রেতা অর্ডার নিশ্চিত করতে পারেন, সর্বোচ্চ ৳১০০ অগ্রিম দিতে পারেন, যা কখনো দামের ১০%-এর বেশি হবে না (বিল থেকে বাদ যাবে), বা একজন কর্মীর সঙ্গে কথা বলতে পারেন।',
             )}
           </p>
         ) : null}

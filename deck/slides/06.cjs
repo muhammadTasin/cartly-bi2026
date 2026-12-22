@@ -21,7 +21,7 @@ module.exports = (m) => {
     topic: 4,
     className: 's6',
     headline: 'Start simple, prove it on past orders, and only then let it act',
-    source: `Case section 4; design choices are ours. ${TAG} = our assumption.`,
+    source: `Case section 4; design choices are ours. Law: Personal Data Protection Act 2026. ${TAG} = our assumption.`,
     body: `
 <ol class="s6-steps">${steps}</ol>
 <div class="s6-lower">
@@ -38,6 +38,7 @@ module.exports = (m) => {
     <p><b>Every action starts in watch:</b> it records what it would do without doing it. A small random group always gets no action, so we can measure the effect.</p>
     <p><b>Never used:</b> name, religion, gender. A score expires after ${A('90 days')}. Failures and holds are reviewed by district every month.</p>
     <p><b>Slow phones:</b> buttons, no typing, and SMS if WhatsApp fails.</p>
+    <p><b>The law:</b> under the Personal Data Protection Act 2026 we tell customers a score is used, ask consent before sharing order data, and a person reviews objections.</p>
   </div>
 </div>`,
   }

@@ -3,17 +3,20 @@ const { NB, A, TAG, num, pick, claim } = require('../lib.cjs')
 const { arrowRight } = require('../charts.cjs')
 
 module.exports = (m) => {
-  const { facts, base } = m
+  const { facts, base, cash } = m
+  claim(cash.late.months - base.runway_months_now < 1, 'if savings come late, the plan buys little time by itself')
+  claim(cash.late.months < cash.even.months && cash.even.months < base.runway_months_after, 'year one costs cash first')
   claim(base.running_per_order_double_tk < base.running_per_order_tk, 'The same engine gets cheaper with volume')
   claim(pick(m.cases, 'base').loss > 0, 'This does not make Cartly profitable on its own')
 
   const tk1 = (n) => `Tk${NB}${num(n, 1)}`
   const fee = base.contribution_with_fee_per_order_tk - base.contribution_per_order_tk
   const figure = (value, when, className = '') => `<div class="figure ${className}"><p class="value">${value}</p><p class="when">${when}</p></div>`
-  const row = (title, from, to, note) => `
+  const row = (title, from, to, note, after = '') => `
     <div class="move-row">
       <h3>${title}</h3>
       <div class="move">${from}${arrowRight(44)}${to}<p class="note">${note}</p></div>
+      ${after}
     </div>`
 
   return {
@@ -34,8 +37,9 @@ module.exports = (m) => {
       'If team and cloud stay the same size.')}
     ${row('Months the cash in the bank lasts',
       figure(num(base.runway_months_now, 0), 'at last year\'s loss'),
-      figure(A(`about ${num(base.runway_months_after, 0)}`), 'if the month-12 loss applied from today', 'to'),
-      '')}
+      figure(A(`about ${num(cash.late.months, 0)} to ${num(cash.even.months, 0)}`), 'once year one\'s losses and set-up are paid', 'to'),
+      `<span class="muted">${A(`About ${num(base.runway_months_after, 0)}`)} if the month-12 loss applied from today.</span>`,
+      '<p class="late"><b>If the savings come late, the plan by itself buys little time.</b></p>')}
   </div>
   <div class="s11-next">
     <h3>Why it holds at Eid</h3>
@@ -53,6 +57,6 @@ module.exports = (m) => {
     </ul>
   </div>
 </div>
-<p class="s11-limit">This does not make Cartly profitable on its own. It buys time and makes each order worth keeping.</p>`,
+<p class="s11-limit">This does not make Cartly profitable on its own. It makes each order worth keeping.</p>`,
   }
 }
