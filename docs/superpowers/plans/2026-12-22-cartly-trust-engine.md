@@ -26,7 +26,7 @@
 
 **Code and reuse**
 - Audit before building: look for an existing piece in SalesBondhu first, and say in your report what you reused or why not.
-- Never edit `/home/user/salesbondhu-mobile-web` or `/home/user/salesbondhu-mobile`. Never copy client names (Aqua, Elite), logos, real people, client data, URLs, env files, GPS/SOS/duty features or Git history.
+- Never edit `/home/user/salesbondhu-mobile-web` or `/home/user/salesbondhu-mobile`. Never copy client names, logos, real people, client data, URLs, env files, GPS/SOS/duty features or Git history.
 - Test-driven development (superpowers:test-driven-development) for finance, workbook, engine and web logic. Deck and summary use compliance and render checks instead.
 - No Flutter, Android or iOS work.
 
@@ -583,7 +583,7 @@ Rewrite `Shell.tsx` and `nav.ts` in about 100 lines from the originals' structur
 - [ ] **Step 1: Write the failing tests** (Vitest): Overview shows a stress case as missed in words, and labels the fee step as pricing; `policy.test.ts` runs all of `policy_cases.json`, matching action and value within 0.01; all actions off gives Ship; moving Call from watch to auto on `PolicyPage` changes the executed count; opening a prepaid order shows Ship with a reason; an override without a reason is refused and with one appears in the log; the banner is on all four routes in both languages; a failed data load shows an error with Retry.
 - [ ] **Step 2:** Run, see them fail. **Step 3:** Copy, strip, then write the new files.
 - [ ] **Step 4:** `npm run data && npm run typecheck && npm run lint && npm test && npm run build` all pass.
-- [ ] **Step 5: Leak check.** `grep -rniE "aqua|elite|salesbondhu|dealer|officer|territor|vercel|googleapis|api[_-]?key|password|https?://" web --exclude-dir=node_modules --exclude-dir=dist --exclude=package-lock.json` and `grep -rnwi sos` with the same excludes return nothing except the SVG namespace.
+- [ ] **Step 5: Leak check.** `grep -rniE "salesbondhu|dealer|officer|territor|vercel|googleapis|api[_-]?key|password|https?://" web --exclude-dir=node_modules --exclude-dir=dist --exclude=package-lock.json` and `grep -rnwi sos` with the same excludes return nothing except the SVG namespace. No client names either.
 - [ ] **Step 6: Look at it.** Serve `dist` with `http-server`; Playwright screenshots of the four pages in English and Bangla at 375, 768, 1024 and 1440 px, plus one dark set at 1440. Open every image: no clipped Bangla, no sideways scroll of the page, no console errors.
 - [ ] **Step 7: Accessibility and delivery check (ui-ux-pro-max).** Text contrast at least 4.5:1 in both modes; the whole demo works by keyboard with a visible focus ring; the drawer traps and returns focus; targets at least 44 px on phones; reduced motion stops animation; labels on icon buttons and fields; SVG icons only; no meaning by colour alone.
 - [ ] **Step 8:** Commit `add demo on synthetic data`. Bangla review from the screenshots.
@@ -600,7 +600,7 @@ Rewrite `Shell.tsx` and `nav.ts` in about 100 lines from the originals' structur
   - workbook: cached values present, no errors, base loss equals `model.json`
   - cross-document: base loss, base deliveries, room left (0.31 and 4,143), 3.5, 1.64 and the losses for `effects_75`, `no_fee` and `no_seller_charge` agree with `model.json` in every file that shows them; a mismatch names the file and the old number
   - the words "not AI" appear beside the fee in the deck and the summary
-  - no `[TEAM NAME]`, `team.json` filled; `aqua|elite` nowhere in tracked files except `docs/superpowers` and this script; no em dash in deck or summary text
+  - no `[TEAM NAME]`, `team.json` filled; client names nowhere in tracked or submitted files; no em dash in deck or summary text
   - every commit is by Tasfiq Tasin with no `Co-Authored-By` or "Generated with" line
 - [ ] **Step 2: Prove it can fail:** change one number in a scratch copy of the deck text; the cross-document line must fail and name the deck.
 - [ ] **Step 3: Fresh full verification:** `python3 -m pytest -q`; in `web/`, `npm run typecheck && npm run lint && npm test && npm run build`; rebuild deck, summary and workbook and rerun their checks.

@@ -9,16 +9,18 @@ For Tasfiq and Arafat. Private: do not submit this.
 **1. Where does "22% fewer failures" come from?**
 It is our assumption: we prevent 30% of unreachable failures, 20% of refusals and 40% of fake orders. That is about what September's calls suggest at face value, but we would call only 8% of cash orders. If our actions work 5% less well, we miss the delivery target, so a trial on 40,000 orders comes before rollout.
 
-> **Know this before you go in.** The plan needs at least 5 fewer failures per 100 cash orders. Our own rough estimate gave 3.0 to 4.6. At 4.6 the loss is about Tk 26.1 crore with 1.89 million deliveries, and at 3.0 it is about Tk 27.0 crore with 1.87 million. Both miss. If a judge asks whether you estimated it yourselves, say so. The honest answer: "Our rough estimate came out a little below what we need, so we ask for Tk 0.80 crore first and not the full amount." Never say the demo proves the effect; its data is made up.
+> **Know this before you go in.** The plan needs at least 5 fewer failures per 100 cash orders. Our own rough estimate (`engine/estimate.py`), with calls held at our planned 8%, depends on how much of the failure sits in the riskiest orders. If the riskiest 20% hold 40%, the first test's pass line, it gives about 3.1 to 4.4 fewer per 100, short of the 5 we need. It reaches 5 only when they hold roughly 44 to 51%. So passing the first test does not show the plan will reach 5; only the trial does. At 4.4 the loss is about Tk 26.1 crore with 1.89 million deliveries, and at 3.1 it is about Tk 26.7 crore with 1.88 million. Both miss. If a judge asks whether you estimated it yourselves, say so. The honest answer: "We do not know yet. It depends on how much of the failure sits in the riskiest orders. If the riskiest 20% hold 40%, our rough estimate is 3.1 to 4.4 fewer per 100, and we need 5. Only the trial can tell, so money is released gate by gate, starting with Tk 0.80 crore." The estimate uses assumed effects and made-up risks, so it is not evidence. Never say the demo proves the effect; its data is made up.
 
 **2. How can you cut 25% of ads and lose only 6% of first-time orders?**
-We assume the engine finds the spending that brings the fewest returning customers, about four times less productive than average. If losses matched the cut at 25%, the loss would be Tk 26.25 crore with 1.74 million deliveries. That is why we hold ads back in test districts first, and restore spending if the cut loses more than 6.5%.
+We assume the engine finds the spending that brings the fewest returning customers, about four times less productive than average. If losses matched the cut at 25%, and those buyers still reordered at a quarter of the average, the loss would be Tk 26.25 crore with 1.74 million deliveries. The bad case assumes they would have reordered like the average customer, 1.42 times a year: then it is Tk 27.21 crore with 1.55 million. That is why we hold ads back in test districts first, and restore spending if the cut loses more than 6.5%.
 
 **3. Isn't Tk 20 a big rise on a Tk 50 delivery fee, paid by people who cannot prepay?**
-Yes, it is 40% more on the delivery fee, but only 1.3% of an average bill. It is the same for every cash customer and shown before checkout. We assume 2% of cash orders leave, and deliveries miss the target at 2.3%, so we test it for a month and drop it if it fails. That test can rule out a large loss, but it cannot tell 2.0% from 2.3%.
+Yes, it is 40% more on the delivery fee, but only 1.3% of an average bill. It is the same for every cash customer and shown before checkout. We assume 2% of cash orders leave, and deliveries miss the target at 2.3%, so we test it for a month. Above 2.3% the board decides; above 7.7% both targets miss and the fee is dropped. That test can rule out a large loss, but it cannot tell 2.0% from 2.3%.
 
 **4. Is this AI, or a price rise?**
 Both, and we say so. The engine's two parts bring Tk 5.97 crore of the Tk 9.94 crore gained; the fee brings 3.00 and seller checks 0.97. Without the fee the loss is Tk 28.62 crore. With the fee and the same ad cut but no engine, it is Tk 27.60 crore. Neither reaches the target alone.
+
+*Follow-up: "So the engine adds only Tk 1.91 crore?"* (27.60 minus 25.69.) That gap is after paying Tk 1.64 crore of running costs, and it includes the seller checks; without them it is about Tk 0.90 crore. But it is also a hard comparison, because the Tk 27.60 crore case gives a blind ad cut our 6% loss for free. If a blind cut lost 25% of first-time orders and those buyers reordered like the average, the loss would be Tk 28.48 crore with 1.48 million deliveries.
 
 **5. How much cash is left at month 12?**
 About Tk 16 crore if the loss falls evenly through the year, and less if the savings come late. That is roughly 18 to 20 months of cash in total, against 17 today. The slide's "about 22" applies only if the month-12 loss started today. This plan buys time; it does not make Cartly profitable on its own.
@@ -32,6 +34,8 @@ About Tk 16 crore if the loss falls evenly through the year, and less if the sav
 | Why not block the riskiest 20%? | It breaks the fairness rule and loses about 205,000 good deliveries. |
 | What if a customer doesn't reply? | We still ship. Only the riskiest orders wait, and they get a call first. |
 | Is it fair to poorer districts? | We never use name, religion or gender, scores expire after 90 days, and we review results by district every month. |
+| Could old orders give the model a false head start? | They could. We learn late whether a customer came back, so in a real back-test the return labels must stop about three months before the test period. |
+| What if your actions do nothing for prepaid orders? | If none of our actions before dispatch works on them, the plan still ends at Tk 25.82 crore with 1,900,995 deliveries. |
 | What if a test fails? | The next gate's money is not released, and the board decides which target moves. |
 | Did AI write this? | AI proposed options and drafted the work. You chose the strategy. Slide 12 says exactly how. |
 

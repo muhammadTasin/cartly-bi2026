@@ -168,7 +168,7 @@ to small Facebook sellers as a service after month 12. Mark as later options, no
 ## Reuse from SalesBondhu (same owner)
 Read-only sources: `/home/user/salesbondhu-mobile-web`, `/home/user/salesbondhu-mobile/backend/app/agents`.
 Copy only what is needed: UI primitives, layout, data table, KPI, status tones, language toggle, theme, format helpers;
-patterns for modes, decision log and bilingual reasons. Never copy: client names (Aqua, Elite), logos, client data, real
+patterns for modes, decision log and bilingual reasons. Never copy: client names, logos, client data, real
 people, URLs, env files, GPS/SOS/duty features, Git history. Disclose the reuse on the final slide.
 
 ## Working rules

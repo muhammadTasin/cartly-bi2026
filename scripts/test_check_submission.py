@@ -8,6 +8,7 @@ from pathlib import Path
 import openpyxl
 import pytest
 from docx import Document
+from docx.oxml.ns import qn
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.shared import Mm, Pt
 
@@ -17,7 +18,8 @@ from summary import build_summary, content
 ROOT = Path(__file__).resolve().parent.parent
 MODEL = json.loads((ROOT / "finance" / "out" / "model.json").read_text(encoding="utf-8"))
 TEAM = {"team_name": "Test Team", "members": [{"name": "A Person"}]}
-WORKBOOK = ROOT / "submission" / "Cartly-Financial-Model.xlsx"
+SUBMISSION = ROOT / "submission"
+WORKBOOK = SUBMISSION / "Cartly-Financial-Model.xlsx"
 
 
 def fails(results):
@@ -132,11 +134,159 @@ def test_unfilled_team_json_fails(team):
     assert any("team.json" in text for text in fails(check.check_words(documents(), team)))
 
 
+# --- the team, the case table and the tests on the real files -------------------------------------------------------
+
+@pytest.fixture(scope="module")
+def real():
+    """The words of the submission files as the checker reads them, and the real team."""
+    documents = {"deck": check.pdf_pages(SUBMISSION / check.DECK),
+                 "summary docx": [" ".join(p.text for p in Document(SUBMISSION / check.DOCX).paragraphs)],
+                 "summary PDF": check.pdf_pages(SUBMISSION / check.PDF)}
+    documents = {name: [check.flat(page) for page in pages] for name, pages in documents.items()}
+    return documents, json.loads((ROOT / "team.json").read_text(encoding="utf-8"))
+
+
+def spoiled(documents, name, page, *swaps):
+    """A copy with words changed on one page; the page must have held the old words."""
+    pages = list(documents[name])
+    for old, new in swaps:
+        assert old in pages[page], f"{old!r} is not on {name} page {page + 1}"
+        pages[page] = pages[page].replace(old, new, 1)
+    return {**documents, name: pages}
+
+
+def earlier_fails(documents, team):
+    """The checks of figures and words that were there before. A spoiled copy must get past them."""
+    return fails(check.check_figures(documents, MODEL) + check.check_words(documents, team))
+
+
+def test_the_real_files_pass_the_team_case_and_test_checks(real):
+    documents, team = real
+    assert earlier_fails(documents, team) == []
+    assert fails(check.check_team(documents, team) + check.check_cases(documents["deck"], MODEL)
+                 + check.check_tests(documents, MODEL)) == []
+
+
+@pytest.mark.parametrize("name, old, new", [
+    ("deck", "Singularity", "Singular"),
+    ("deck", "Tasfiq Tasin", "T. Tasin"),                      # still on the last slide, but not on the cover
+    ("deck", "Arafat Haque Biswas", "Arafat Biswas"),
+    ("summary docx", "Arafat Haque Biswas", "Arafat Haque Biswasa"),
+    ("summary PDF", "Singularity", "Singularityx"),
+])
+def test_a_missing_or_misspelt_name_fails(real, name, old, new):
+    documents, team = real
+    copy_ = spoiled(documents, name, 0, (old, new))
+    assert earlier_fails(copy_, team) == []
+    (found,) = fails(check.check_team(copy_, team))
+    assert found.startswith(name), found
+
+
+@pytest.mark.parametrize("old, new, case", [
+    ("25.69 met 1,904,143 met", "25.69 missed 1,904,143 met", "Base"),
+    ("26.46 missed 1,883,497 missed", "26.46 missed 1,883,497 met", "Failure effects 25% weaker"),
+    ("29.01 missed 1,957,385 met", "29.01 met 1,957,385 met", "No ad cut"),
+    ("28.62 missed 1,934,812 met", "28.62 1,934,812 met", "No cash fee"),
+])
+def test_a_wrong_or_missing_met_beside_a_case_fails(real, old, new, case):
+    documents, team = real
+    copy_ = spoiled(documents, "deck", 8, (old, new))
+    assert earlier_fails(copy_, team) == []
+    (found,) = fails(check.check_cases(copy_["deck"], MODEL))
+    assert found.endswith(f"wrong or absent for {case}"), found
+
+
+def test_two_case_names_swapped_on_slide_9_fail(real):
+    copy_ = spoiled(real[0], "deck", 8, ("No cash fee", "X"), ("No ad cut", "No cash fee"), ("X", "No ad cut"))
+    (found,) = fails(check.check_cases(copy_["deck"], MODEL))
+    assert found.endswith("No cash fee, No ad cut"), found
+
+
+@pytest.mark.parametrize("name, page, swaps, expect", [
+    ("deck", 8, [("riskiest 20%", "riskiest 30%")], "pass line"),
+    ("deck", 8, [("at least 40% of failures", "at least 30% of failures")], "pass line"),
+    ("deck", 8, [("40,000 cash orders", "4,000 cash orders")], "trial size"),
+    ("deck", 8, [("Under 5 fewer per 100", "Under 3 fewer per 100")], "fewer per 100"),
+    ("deck", 8, [("Under 5 fewer per 100", "Above 5 fewer per 100")], "fewer per 100"),
+    ("deck", 8, [("Above 2.3%", "Under 2.3%")], "fee limits"),
+    ("deck", 8, [("2.3% deliveries miss", "2.3% both targets miss")], "fee limits"),
+    ("deck", 9, [("over 2.3%", "over X"), ("over 7.7%", "over 2.3%"), ("over X", "over 7.7%")], "slide 10"),
+    ("deck", 8, [("Above 7.7%", "Above 6.5%")], "fee limits"),
+    ("deck", 8, [("Above 2.3%", "Above X"), ("Above 7.7%", "Above 2.3%"), ("Above X", "Above 7.7%")], "fee limits"),
+    ("summary docx", 0, [("at least 40% of failures", "at least 30% of failures")], "pass line"),
+    ("summary docx", 0, [("40,000 cash orders", "14,000 cash orders")], "trial size"),
+    ("summary PDF", 1, [("at least 5 fewer failures", "at least 3 fewer failures")], "fewer per 100"),
+    ("summary PDF", 1, [("no more than 2.3%", "about 2.3%")], "fee limit"),
+])
+def test_a_wrong_test_limit_fails(real, name, page, swaps, expect):
+    documents, team = real
+    copy_ = spoiled(documents, name, page, *swaps)
+    assert earlier_fails(copy_, team) == []
+    (found,) = fails(check.check_tests(copy_, MODEL))
+    assert found.startswith(name) and expect in found, found
+
+
+def test_a_summary_line_names_only_what_was_looked_for(real):
+    lines = [text for _, text in check.check_tests(real[0], MODEL) if text.startswith("summary")]
+    assert len(lines) == 8 and all(line.split(": states ")[0] in ("summary docx", "summary PDF") for line in lines), lines
+    assert not any("7.7%" in line for line in lines), lines
+
+
+def test_the_limits_follow_the_model(real):
+    model = copy.deepcopy(MODEL)
+    model["checks"]["points_needed"] = 0.07
+    found = fails(check.check_tests(real[0], model))
+    assert len(found) == 3 and all("fewer per 100" in text for text in found), found
+
+
+def test_a_deck_without_a_ninth_slide_fails_the_case_and_test_checks(real):
+    deck = real[0]["deck"][:8]
+    assert fails(check.check_cases(deck, MODEL)) and fails(check.check_tests({"deck": deck}, MODEL))
+
+
+# --- the folder ---------------------------------------------------------------------------------------------------
+
+@pytest.fixture
+def folder(tmp_path):
+    for name in (check.DECK, check.DOCX, check.PDF, check.XLSX):
+        (tmp_path / name).write_text("x")
+    return tmp_path
+
+
+def test_the_four_files_alone_pass(folder):
+    assert fails(check.check_folder(folder)) == []
+
+
+@pytest.mark.parametrize("name", ["notes.txt", "Cartly-Pitch-Deck (1).pdf", "Cartly-Executive-Summary.odt", ".env"])
+def test_any_other_file_fails(folder, name):
+    (folder / name).write_text("x")
+    (found,) = fails(check.check_folder(folder))
+    assert name in found
+
+
+@pytest.mark.parametrize("name", [".DS_Store", "Thumbs.db", "desktop.ini", "~WRL0003.tmp",
+                                  ".~lock.Cartly-Executive-Summary.docx#"])
+def test_files_the_system_leaves_behind_are_ignored(folder, name):
+    (folder / name).write_text("x")
+    assert not fails(check.check_folder(folder))
+
+
+def test_a_subfolder_fails(folder):
+    (folder / "old").mkdir()
+    (found,) = fails(check.check_folder(folder))
+    assert "old" in found
+
+
+def test_the_lock_file_word_keeps_while_the_summary_is_open_is_allowed(folder):
+    (folder / "~$rtly-Executive-Summary.docx").write_bytes(b"\x0cA Person")
+    assert fails(check.check_folder(folder)) == []
+
+
 # --- deck ---------------------------------------------------------------------------------------------------------
 
 def deck_facts():
     pages = ["Cover"] + [f"{topic}\nbody" for topic in check.TOPICS]
-    pages += ["more", "more", "How we used AI tools. SalesBondhu, an earlier product."]
+    pages += ["more", "more", "How we used AI tools, such as Claude. SalesBondhu, an earlier product."]
     return pages, [(960.0, 540.0)] * 12, [("AAAAAA+ArchivoNarrow-Bold", True), ("BAAAAA+AnekBanglaMedium-Medium", True)]
 
 
@@ -152,6 +302,7 @@ def test_a_good_deck_passes():
     (lambda p, s, f: (p[:4] + [p[5], p[4]] + p[6:], s, f), "topics"),
     (lambda p, s, f: (p[:-1] + ["How we used AI tools."], s, f), "SalesBondhu"),
     (lambda p, s, f: (p[:-1] + ["SalesBondhu."], s, f), "AI tools"),
+    (lambda p, s, f: (p[:-1] + ["How we used AI tools. SalesBondhu."], s, f), "Claude"),
 ])
 def test_a_spoiled_deck_fails(spoil, expect):
     found = fails(check.check_deck(*spoil(*deck_facts())))
@@ -218,6 +369,43 @@ def test_times_new_roman_passes_liberation_waits_for_the_owner_and_others_fail()
     assert font_status() == ["FAIL"]
 
 
+@pytest.mark.parametrize("row, name", [
+    ("BCDEEE+TimesNewRomanPSMT             TrueType          WinAnsi          yes yes yes     12  0", "BCDEEE+TimesNewRomanPSMT"),
+    ("BCDEEE+Times New Roman,Bold          TrueType          WinAnsi          yes yes yes      5  0", "BCDEEE+TimesNewRoman,Bold"),
+    ("BCDFEE+Times New Roman               CID TrueType      Identity-H       yes yes yes      9  0", "BCDFEE+TimesNewRoman"),
+])
+def test_a_font_name_with_spaces_is_read_whole(row, name):
+    assert check.font_row(row) == (name, True)
+
+
+def test_a_run_that_leaves_its_font_to_a_times_new_roman_style_is_fine(built, tmp_path):
+    def strip(d):
+        for p in d.paragraphs:
+            for r in p.runs:
+                r._r.rPr.remove(r._r.rPr.find(qn("w:rFonts")))
+    assert not fails(check.check_docx(altered(built, tmp_path, strip), TEAM))
+
+
+def test_final_turns_the_stand_in_font_into_a_fail():
+    def font_status(name, final):
+        results = check.check_summary_pdf(2, [(name, True)], "same words", "same words", final)
+        return [status for status, text in results if "font" in text]
+
+    assert font_status("BAAAAA+LiberationSerif", False) == ["OWNER"]
+    assert font_status("BAAAAA+LiberationSerif", True) == ["FAIL"]
+    assert font_status("ABCDEE+TimesNewRomanPSMT", True) == ["PASS"]
+
+
+@pytest.mark.parametrize("options, status", [([], "OWNER"), (["--final"], "FAIL")])
+def test_the_final_option_reaches_the_summary_font_line(tmp_path, capsys, monkeypatch, options, status):
+    shutil.copy(SUBMISSION / check.PDF, tmp_path)
+    # Stated here, so the test still holds once the committed PDF is Word's export.
+    monkeypatch.setattr(check, "pdf_fonts", lambda path: [("BAAAAA+LiberationSerif", True)])
+    check.main(["--submission", str(tmp_path), *options])
+    (line,) = [line for line in capsys.readouterr().out.splitlines() if "summary PDF: font" in line]
+    assert line.split()[0] == status
+
+
 def test_a_summary_pdf_with_three_pages_or_other_words_fails():
     fonts = [("A+TimesNewRomanPSMT", True)]
     assert fails(check.check_summary_pdf(2, fonts, "Tk 1\ncrore", "Tk 1 crore")) == []
@@ -270,31 +458,35 @@ def git(repo, *args, name="Tasfiq Tasin"):
 
 @pytest.fixture
 def repo(tmp_path):
+    """A repository like this one: the client names (made up here) are listed in a file git does not track."""
     git(tmp_path, "init")
-    (tmp_path / "ok.txt").write_text("An aquarium for the elitist.\n")
-    (tmp_path / "docs" / "superpowers").mkdir(parents=True)
-    (tmp_path / "docs" / "superpowers" / "plan.md").write_text("Never copy " + "Aq" + "ua.\n")
+    (tmp_path / ".gitignore").write_text("client-names.txt\n")
+    (tmp_path / "client-names.txt").write_text("Acme\nGlobex\n")
+    (tmp_path / "ok.txt").write_text("An acmeist at a globextrotting fair.\n")
     git(tmp_path, "add", ".")
     git(tmp_path, "commit", "-m", "first")
     return tmp_path
 
 
 def test_a_clean_repo_passes(repo):
-    assert fails(check.check_names(repo, []) + check.check_commits(repo)) == []
+    results = check.check_names(repo, []) + check.check_commits(repo)
+    assert [status for status, _ in results] == ["PASS", "PASS"]
 
 
-def test_a_client_name_in_a_tracked_file_fails(repo):
-    (repo / "a.ts").write_text("const client = '" + "Eli" + "te'\n")
-    git(repo, "add", "a.ts")
+@pytest.mark.parametrize("name", ["a.ts", "docs/superpowers/plan.md", "scripts/check_submission.py"])
+def test_a_client_name_in_any_tracked_file_fails(repo, name):
+    (repo / name).parent.mkdir(parents=True, exist_ok=True)
+    (repo / name).write_text("const client = 'GLOBEX'\n")
+    git(repo, "add", name)
     (found,) = fails(check.check_names(repo, []))
-    assert "a.ts" in found and "plan.md" not in found
+    assert name in found and "client-names.txt" not in found
 
 
 def test_a_client_name_split_across_runs_in_an_untracked_submission_file_fails(repo):
     doc = Document()
     paragraph = doc.add_paragraph()
-    paragraph.add_run("Built for Aq")
-    paragraph.add_run("ua last year")
+    paragraph.add_run("Built for Ac")
+    paragraph.add_run("me last year")
     doc.save(repo / "s.docx")
     (found,) = fails(check.check_names(repo, [repo / "s.docx"]))
     assert "s.docx" in found
@@ -303,6 +495,23 @@ def test_a_client_name_split_across_runs_in_an_untracked_submission_file_fails(r
 def test_the_lock_file_word_leaves_beside_an_open_docx_is_not_a_failure(repo):
     (repo / "~$s.docx").write_bytes(b"\x0cA Person")
     assert fails(check.check_names(repo, [repo / "~$s.docx"])) == []
+
+
+@pytest.mark.parametrize("listed, why", [(None, "no client-names.txt"), (b"\r\n  \n", "client-names.txt is empty")])
+def test_without_names_to_look_for_the_owner_is_told_they_were_not_checked(repo, listed, why):
+    (repo / "client-names.txt").unlink() if listed is None else (repo / "client-names.txt").write_bytes(listed)
+    assert check.check_names(repo, []) == [("OWNER", f"client names not checked: {why}")]
+
+
+def test_a_list_saved_on_windows_is_read(repo):
+    (repo / "client-names.txt").write_bytes(b"\xef\xbb\xbfAcme\r\n\r\nGlobex \r\n")
+    (repo / "a.ts").write_text("Acme and Globex\n")
+    git(repo, "add", "a.ts")
+    assert len(fails(check.check_names(repo, []))) == 1
+
+
+def test_git_is_told_to_leave_the_list_alone():
+    subprocess.run(["git", "-C", str(ROOT), "check-ignore", "-q", "client-names.txt"], check=True)
 
 
 def test_a_sentence_that_mentions_generated_with_is_not_an_attribution_line(repo):

@@ -75,7 +75,7 @@ module.exports = (m) => {
           `Under ${num(checks.points_needed * 100, 0)} fewer per 100: no more money or ad cuts until the board decides which target moves. Drop any action worth less than it costs.`)}
         ${assumption(2,
           `<b>The fee (pricing, not AI) drives off no more than ${A(share('fee_leave'))} of cash orders.</b>`,
-          `Randomised, one month outside Eid and Pohela Boishakh: half of shoppers, by phone number, see it. If ${A(pct(CHECKOUT_SHARE))} finish checkout, it reads to about half a point: enough to rule out a large loss, not to tell ${A(share('fee_leave', 1))} from ${pct(breaks.fee_leave.volume, 1)}.`,
+          `Randomised over one month, so both halves see the same season: half of shoppers, by phone number, see it. If ${A(pct(CHECKOUT_SHARE))} finish checkout, it reads to about half a point: enough to rule out a large loss, not to tell ${A(share('fee_leave', 1))} from ${pct(breaks.fee_leave.volume, 1)}.`,
           `Above ${pct(breaks.fee_leave.volume, 1)} deliveries miss and the board chooses. Above ${pct(breaks.fee_leave.loss, 1)} both targets miss and the fee is dropped.`)}
         ${assumption(3,
           `<b>The ad cut loses no more than ${A(share('first_time_lost'))} of first-time orders</b>, mostly people who would not return (${A(num(input(m, 'repeats_per_lost'), 3))} repeats a year, a quarter of the average).`,

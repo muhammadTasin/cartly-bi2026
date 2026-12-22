@@ -4,5 +4,4 @@ numpy==2.5.3
 pandas==3.0.5
 scikit-learn==1.10.0
 pypdf==6.17.0
-pillow==13.0.0.post1
 pytest==9.1.1
