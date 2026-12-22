@@ -197,6 +197,11 @@ def test_a_spoiled_docx_fails(built, tmp_path, change, expect):
     assert any(expect in text for text in found), found
 
 
+def test_saving_the_docx_in_word_under_your_own_name_is_fine(built, tmp_path):
+    path = altered(built, tmp_path, lambda d: setattr(d.core_properties, "last_modified_by", "Tasfiq"))
+    assert not fails(check.check_docx(path, TEAM))
+
+
 def test_a_docx_that_runs_past_two_pages_is_counted(built, tmp_path):
     path = altered(built, tmp_path, lambda d: [d.add_paragraph("more words " * 60) for _ in range(5)])
     assert check.docx_pages(path) > 2
@@ -317,6 +322,12 @@ def test_a_commit_with_another_author_or_an_ai_line_fails(repo, message, name):
     git(repo, "commit", "--allow-empty", "-m", "a later clean commit")
     (found,) = fails(check.check_commits(repo))
     assert "1 commit" in found
+
+
+def test_a_merge_made_on_the_github_website_passes(repo, monkeypatch):
+    monkeypatch.setenv("GIT_COMMITTER_NAME", "GitHub")
+    git(repo, "commit", "--allow-empty", "-m", "Merge pull request 1", name="muhammadTasin")
+    assert not fails(check.check_commits(repo))
 
 
 # --- the whole script ---------------------------------------------------------------------------------------------
