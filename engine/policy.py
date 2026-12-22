@@ -1,4 +1,4 @@
-"""Pick the cheapest useful action for an order.
+"""Pick the action worth most after its cost, for an order.
 
 value = risk x effect x value saved - cost, where risk is the chance the order
 fails (for the address check, only the part due to not reaching the customer).
