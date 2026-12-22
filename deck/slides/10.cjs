@@ -44,7 +44,8 @@ ${table([
     [`<b>The ad cut loses returners.</b> The plan allows ${A(num(input(m, 'repeats_per_lost'), 3))} repeats each and breaks at ${num(breaks.repeats_per_lost.volume)}; the average is ${num(facts.repeats_per_customer)}.`,
       'Cut only where the district test passes.', 'Head of marketing'],
     [`<b>The fee (pricing, not AI) backfires.</b> Buyers go to rivals, or it hits those who cannot prepay. If over ${pct(breaks.switch_to_prepaid.loss, 1)} of fee payers switch to prepaid but still fail as often, we miss the loss target.`,
-      'Test first, show before checkout, review monthly by district and customer type, track switching. Drop it if the test fails.', 'Head of operations'],
+      'Test first, show before checkout, review monthly by district and customer type, track switching. '
+        + `If it drives off over ${pct(breaks.fee_leave.volume, 1)} of cash orders, the board chooses; over ${pct(breaks.fee_leave.loss, 1)}, drop it.`, 'Head of operations'],
     ['<b>Unfair treatment or misuse of data.</b>',
       'Monthly district review; reasons and overrides logged; only needed data; Bangladesh data protection review before month 2.', 'Legal'],
     ['<b>We cannot hire in time.</b>', 'Scorecard runs without new hires; recruit from month 0.', 'Head of technology'],
