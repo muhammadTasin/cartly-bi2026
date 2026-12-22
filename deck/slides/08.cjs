@@ -26,7 +26,7 @@ module.exports = (m) => {
     topic: 6,
     className: 's8',
     headline: `${crore(budget.ask)} brings the loss to ${crore(base.loss)}, just under the target`,
-    source: `Case sections 3 and 4 for the starting loss and unit costs. ${TAG} = our assumption. Steps are rounded, so they can differ from the total by 0.01. Workings in the financial model.`,
+    source: `Case sections 3 and 4 for the starting loss and unit costs. ${TAG} = our assumption. Steps are rounded, so they can differ from the total by 0.01. Effects behind each step: slide 7.`,
     body: `
 <div class="s8-chart">
   ${bridge(m.bridge, targets.loss)}

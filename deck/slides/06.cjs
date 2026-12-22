@@ -1,5 +1,5 @@
 // Topic 4: how the engine is built (five steps), what the data cannot do, and how it is kept safe.
-const { NB, A, num, table, pick, input } = require('../lib.cjs')
+const { NB, A, TAG, num, table, pick, input } = require('../lib.cjs')
 const { arrowRight } = require('../charts.cjs')
 
 const STEPS = [
@@ -21,7 +21,7 @@ module.exports = (m) => {
     topic: 4,
     className: 's6',
     headline: 'Start simple, prove it on past orders, and only then let it act',
-    source: 'Case section 4; design choices are ours.',
+    source: `Case section 4; design choices are ours. ${TAG} = our assumption.`,
     body: `
 <ol class="s6-steps">${steps}</ol>
 <div class="s6-lower">

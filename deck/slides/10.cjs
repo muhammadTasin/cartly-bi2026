@@ -7,7 +7,7 @@ const gates = (needed, feeLimit) => ({
   g1: ['After Eid-ul-Fitr (about 10 March): randomised action trial and fee test; ads held back in test districts.',
     `at least ${needed} fewer failures per 100; the fee loses at most ${feeLimit} of cash orders.`],
   g2: ['After Eid-ul-Adha (about 17 May): Dhaka and Chattogram on auto, fee live.', 'live results match the trial.'],
-  g3: ['All districts; the ad cut widens.', 'the ad test holds.'],
+  g3: ['All districts; the ad cut widens only where the six-week test passes.', 'the ad test holds.'],
   g4: ['Seller checks; full run.', "loss and deliveries, annualised, against the board's targets."],
 })
 
@@ -32,7 +32,7 @@ module.exports = (m) => {
     topic: 7,
     className: 's10',
     headline: 'Money is released at five gates, and a failed test stops the next one',
-    source: 'Gate amounts, dates and owners are our assumptions. Eid dates depend on the moon.',
+    source: `Gate amounts, dates and owners are our assumptions. Eid dates depend on the moon. ${TAG} = our assumption.`,
     body: `
 <div class="s10-gates" data-assumed>
   <h3>Released at each gate, Tk crore, from January 2027${TAG}</h3>
@@ -46,7 +46,7 @@ ${table([
     [`<b>The fee (pricing, not AI) backfires.</b> Buyers go to rivals, or it hits those who cannot prepay. If over ${pct(breaks.switch_to_prepaid.loss, 1)} of fee payers switch to prepaid but still fail as often, we miss the loss target.`,
       'Test first, show before checkout, review monthly by district and customer type, track switching. Drop it if the test fails.', 'Head of operations'],
     ['<b>Unfair treatment or misuse of data.</b>',
-      'Monthly district review; reasons and overrides logged; only needed data; Bangladesh data protection review before gate 1.', 'Legal'],
+      'Monthly district review; reasons and overrides logged; only needed data; Bangladesh data protection review before month 2.', 'Legal'],
     ['<b>We cannot hire in time.</b>', 'Scorecard runs without new hires; recruit from month 0.', 'Head of technology'],
     [`<b>Sellers resist the ${A(`Tk${NB}${input(m, 'seller_charge_tk')}`)} charge.</b> Without it the loss is ${A(`Tk${NB}${num(noSeller.loss)}${NB}crore`)}.`,
       'Proven faults, photo evidence, warning first, appeal.', 'Head of seller relations'],

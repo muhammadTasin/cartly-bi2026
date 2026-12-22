@@ -1,5 +1,5 @@
 // Topic 8: what one order is worth after the plan, what holds at Eid, and what could come next.
-const { NB, A, num, pick, claim } = require('../lib.cjs')
+const { NB, A, TAG, num, pick, claim } = require('../lib.cjs')
 const { arrowRight } = require('../charts.cjs')
 
 module.exports = (m) => {
@@ -20,7 +20,7 @@ module.exports = (m) => {
     topic: 8,
     className: 's11',
     headline: 'The same engine gets cheaper with volume and opens the next decisions',
-    source: 'Our calculation; trade.gov Bangladesh e-commerce guide.',
+    source: `Our calculation; trade.gov Bangladesh e-commerce guide. ${TAG} = our assumption.`,
     body: `
 <div class="s11-main">
   <div class="s11-moves">
@@ -34,7 +34,7 @@ module.exports = (m) => {
       'If team and cloud stay the same size.')}
     ${row('Months the cash in the bank lasts',
       figure(num(base.runway_months_now, 0), 'at last year\'s loss'),
-      figure(A(`about ${num(base.runway_months_after, 0)}`), 'at the month-12 loss', 'to'),
+      figure(A(`about ${num(base.runway_months_after, 0)}`), 'if the month-12 loss applied from today', 'to'),
       '')}
   </div>
   <div class="s11-next">
@@ -42,7 +42,7 @@ module.exports = (m) => {
     <ul>
       <li>Messages need no extra staff.</li>
       <li>Calls go only where they are worth most.</li>
-      <li>Tested on past Eid months.</li>
+      <li>To be tested on past Eid months first.</li>
     </ul>
     <h3>Later options, not in our numbers</h3>
     <ul>

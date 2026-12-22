@@ -60,6 +60,10 @@ def test_bridge_adds_up_and_every_lever_is_needed():
     assert steps["today"]["value"] + total == pytest.approx(steps["month12"]["value"], abs=0.001)
     assert steps["fee"]["lever"] == "pricing"
 
+def test_cash_order_at_the_cash_payment_cost():
+    # The Tk 63 uses the average payment cost of Tk 20. Case section 3 gives Tk 19 for cash: 64 x 0.76 - 200 x 0.24.
+    assert build()["facts"]["cod_result_at_cash_cost_tk"] == pytest.approx(0.64, abs=0.001)
+
 def test_budget_adds_up():
     b = build()["budget"]
     assert sum(x["value"] for x in b["one_off"]) == pytest.approx(2.0) and sum(g["total"] for g in b["gates"]) == pytest.approx(3.5)
@@ -68,7 +72,8 @@ def test_alternatives():
     a = build()["alternatives"]
     assert a["prepaid_only_max_leavers"] == pytest.approx(0.192, abs=0.001) and a["chatbot_max_saving"] == pytest.approx(2.28, abs=0.01)
     assert (a["block_top20"]["good_orders_lost"], a["block_top20"]["delivered"]) == (204_672, 1_697_088)
-    assert a["fee_without_engine"]["loss"] == pytest.approx(28.478, abs=0.002) and a["fee_without_engine"]["delivered"] == pytest.approx(1_479_475, abs=1)
+    # The same ad cut and fee with no engine, losing no more buyers than the plan itself assumes.
+    assert a["fee_without_engine"]["loss"] == pytest.approx(27.60, abs=0.005) and a["fee_without_engine"]["delivered"] == pytest.approx(1_821_559, abs=1)
     assert a["bigger_cut_no_fee"]["loss"] == pytest.approx(26.616, abs=0.002) and a["bigger_cut_no_fee"]["delivered"] == pytest.approx(1_880_672, abs=1)
 
 def test_committed_json_is_current():
@@ -82,7 +87,7 @@ CONTRACT = """{
    "break_even_failure": 0.2395, "rescued_tk": 263, "stopped_tk": 200, "gap": 7.98, "rescues_needed": 303422, "rescues_needed_share": 0.609,
    "volume_headroom_today": 1760, "marketing_per_order_tk": 58.3, "contribution_per_order_tk": 8.4, "fixed_per_order_tk": 91.7,
    "marketing_per_first_order_tk": 166.7, "repeats_to_pay_back": 9.7, "repeats_per_customer": 1.42,
-   "cod_with_fee_tk": 15.1, "break_even_with_fee": 0.293, "fee_share_of_basket": 0.013},
+   "cod_with_fee_tk": 15.1, "break_even_with_fee": 0.293, "fee_share_of_basket": 0.013, "payment_tk": 20, "cash_payment_tk": 19, "cod_result_at_cash_cost_tk": 0.6},
  "targets": {"loss": 26.0, "delivered": 1900000, "budget": 6.0},
  "base": {"rescued": 82584, "stopped": 44831, "ship_failure": 0.1532, "contribution": 5.11, "fee_income": 3.00, "seller_recovery": 0.35, "running": 1.64,
    "first_lost": 50400, "repeat_lost": 17892, "fee_leavers": 38240, "contribution_per_order_tk": 22.3, "contribution_with_fee_per_order_tk": 35.3,
@@ -94,7 +99,7 @@ CONTRACT = """{
  "calls": {"trial_value_tk": 10.5, "break_even_points": 0.057, "break_even_risk_1": 0.257, "break_even_risk_1_3": 0.334, "share_of_cod_called": 0.080},
  "alternatives": {"call_everyone": {"value_tk": 14.0, "cost_tk": 15.0}, "prepaid_only_max_leavers": 0.192,
    "block_top20": {"good_orders_lost": 204672, "delivered": 1697088}, "chatbot_max_saving": 2.28,
-   "fee_without_engine": {"loss": 28.48, "delivered": 1479475}, "bigger_cut_no_fee": {"loss": 26.62, "delivered": 1880672}},
+   "fee_without_engine": {"loss": 27.60, "delivered": 1821559}, "bigger_cut_no_fee": {"loss": 26.62, "delivered": 1880672}},
  "checks": {"no_effect_on_prepaid": {"loss": 25.82, "delivered": 1900995}, "dispatch_share_of_failures": 0.22, "dispatch_points": 0.053, "points_needed": 0.050,
    "extra_delivery_points": 0.030, "switch_pays_points": 0.063}
 }"""

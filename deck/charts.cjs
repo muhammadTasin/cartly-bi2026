@@ -193,17 +193,20 @@ const node = (x, y, width, height, html, className = '') =>
  * The idea in one picture: an order goes into one engine, which gives two numbers,
  * and each number drives one decision. exits: [{ number, title, text }] (two of them).
  */
-function engineFlow(exits, { width = 392, height = 400 } = {}) {
+function engineFlow(exits, { width = 392, height = 400, left } = {}) {
   const gap = 16
-  const col = (width - gap) / 2
-  const mids = [col / 2, col + gap + col / 2]
+  // `left` widens the second branch at the first one's cost, for exits of unequal length.
+  const cols = [left ?? (width - gap) / 2]
+  cols.push(width - gap - cols[0])
+  const xs = [0, cols[0] + gap]
+  const mids = xs.map((x, i) => x + cols[i] / 2)
   const marks = [arrowDown(width / 2, 30, 48), ...mids.map((x) => arrowDown(x, 92, 112)), ...mids.map((x) => arrowDown(x, 168, 188))]
   const words = [
     node(width / 2 - 70, 0, 140, 30, '<p>Each order</p>', 'node--order'),
     node(0, 48, width, 44, '<p>Cartly Order Trust Engine</p>', 'node--engine'),
     ...exits.flatMap((e, i) => [
-      node(i * (col + gap), 112, col, 56, `<p>${e.number}</p>`, 'node--number'),
-      node(i * (col + gap), 190, col, height - 190, `<p class="node-title">${e.title}</p><p>${e.text}</p>`, 'node--exit'),
+      node(xs[i], 112, cols[i], 56, `<p>${e.number}</p>`, 'node--number'),
+      node(xs[i], 190, cols[i], height - 190, `<p class="node-title">${e.title}</p><p>${e.text}</p>`, 'node--exit'),
     ]),
   ]
   return box('flow', width, height, marks.join(''), words.join(''))

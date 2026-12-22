@@ -31,6 +31,6 @@ module.exports = (m) => {
   <p class="needed"><b>${count(needed)}</b><span>of them, ${pct(facts.rescues_needed_share)}, must become deliveries to close the
     ${crore(facts.gap)} gap, before any running cost.</span></p>
 </div>
-<p class="s3-block">Blocking risky customers is not open to us: today's deliveries are only ${count(facts.volume_headroom_today)} above the board's ${millions} floor.</p>`,
+<p class="s3-block">Blocking risky customers also loses good ones, and today's deliveries are only ${count(facts.volume_headroom_today)} above the board's ${millions} floor.</p>`,
   }
 }

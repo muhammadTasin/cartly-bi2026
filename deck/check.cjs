@@ -74,6 +74,8 @@ function assumedFigures(m) {
  * Runs inside the page. A figure that rests on an assumption must carry an A tag (A() in
  * lib.cjs), or sit in a chart or table marked data-assumed, whose heading carries one tag
  * for all its values. Headlines carry no tag: the same figure is tagged in the body.
+ * A figure given by the case, or worked from it alone, that happens to equal one of ours is
+ * marked data-case.
  */
 function inspectTags(figures) {
   const problems = []
@@ -114,6 +116,7 @@ function inspectTags(figures) {
       let inBody = false
       for (const match of text.matchAll(new RegExp(source, 'g'))) {
         const el = owners[match.index]
+        if (el.closest('[data-case]')) continue
         if (el.closest('.headline')) inHeadline = match[0]
         else if (tagged(el)) inBody = true
         else problems.push(`${slide}: "${match[0]}" rests on an assumption and has no A tag (near "${text.slice(Math.max(0, match.index - 30), match.index + 20)}")`)
