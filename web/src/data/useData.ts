@@ -9,18 +9,21 @@ export interface AppData {
   campaigns: Campaign[]
 }
 
-async function load<T>(name: string): Promise<T> {
-  const response = await fetch(`${import.meta.env.BASE_URL}data/${name}.json`)
+/** A request that hangs ends in the Retry screen, like one that fails. */
+const TIME_LIMIT_MS = 15_000
+
+async function load<T>(name: string, signal: AbortSignal): Promise<T> {
+  const response = await fetch(`${import.meta.env.BASE_URL}data/${name}.json`, { signal })
   if (!response.ok) throw new Error(`${name}.json: ${response.status}`)
   return (await response.json()) as T
 }
 
-async function loadAll(): Promise<AppData> {
+async function loadAll(signal: AbortSignal): Promise<AppData> {
   const [model, config, orders, marketing] = await Promise.all([
-    load<Model>('model'),
-    load<ConfigFile>('config'),
-    load<{ orders: Order[] }>('orders'),
-    load<{ campaigns: Campaign[] }>('marketing'),
+    load<Model>('model', signal),
+    load<ConfigFile>('config', signal),
+    load<{ orders: Order[] }>('orders', signal),
+    load<{ campaigns: Campaign[] }>('marketing', signal),
   ])
   return { model, config, orders: orders.orders, campaigns: marketing.campaigns }
 }
@@ -32,13 +35,19 @@ export function useData() {
 
   useEffect(() => {
     let current = true
+    const abort = new AbortController()
+    const timer = window.setTimeout(() => abort.abort(), TIME_LIMIT_MS)
     setState({})
-    loadAll().then(
-      (data) => current && setState({ data }),
-      () => current && setState({ failed: true }),
-    )
+    loadAll(abort.signal)
+      .then(
+        (data) => current && setState({ data }),
+        () => current && setState({ failed: true }),
+      )
+      .finally(() => window.clearTimeout(timer))
     return () => {
       current = false
+      window.clearTimeout(timer)
+      abort.abort()
     }
   }, [attempt])
 

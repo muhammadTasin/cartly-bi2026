@@ -24,6 +24,8 @@ interface Saved {
   log: Override[]
 }
 
+const ACTIONS: readonly string[] = ['ship', ...ACTION_IDS]
+
 function load(defaults: Config): Saved {
   const saved: Saved = { modes: { ...defaults.modes }, params: {}, log: [] }
   try {
@@ -36,7 +38,10 @@ function load(defaults: Config): Saved {
         if (typeof value === 'number' && Number.isFinite(value)) (saved.params[id] ??= {})[param] = value
       }
     }
-    if (Array.isArray(stored?.log)) saved.log = stored.log.filter((entry) => typeof entry?.orderId === 'string' && typeof entry?.reason === 'string')
+    if (Array.isArray(stored?.log))
+      saved.log = stored.log.filter(
+        (entry) => typeof entry?.orderId === 'string' && typeof entry.reason === 'string' && ACTIONS.includes(entry.from) && ACTIONS.includes(entry.to),
+      )
   } catch {
     // Damaged or blocked storage: start from the defaults.
   }
@@ -66,11 +71,12 @@ function usePolicyState(file: ConfigFile) {
     (id: ActionId, param: Param, value: number) => setSaved((s) => ({ ...s, params: { ...s.params, [id]: { ...s.params[id], [param]: value } } })),
     [],
   )
-  // The log is a record, so a reset keeps it.
+  // The log is a record, so a reset keeps it; it has its own button.
   const reset = useCallback(() => setSaved((s) => ({ modes: { ...defaults.modes }, params: {}, log: s.log })), [defaults])
   const addOverride = useCallback((entry: Override) => setSaved((s) => ({ ...s, log: [...s.log, entry] })), [])
+  const clearLog = useCallback(() => setSaved((s) => ({ ...s, log: [] })), [])
 
-  return { config, log: saved.log, setMode, setParam, reset, addOverride }
+  return { config, log: saved.log, setMode, setParam, reset, addOverride, clearLog }
 }
 
 const PolicyContext = createContext<ReturnType<typeof usePolicyState> | null>(null)

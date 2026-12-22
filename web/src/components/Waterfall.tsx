@@ -1,20 +1,24 @@
 // How the yearly loss falls, one ruled line per step. The words are HTML, so
 // they wrap in Bangla and on phones; only the bars are SVG.
 import { StatusBadge } from '@/components/StatusBadge'
-import type { BridgeStep, Lever } from '@/domain/types'
+import { useAppData } from '@/data/useData'
+import { modelInput, type BridgeStep, type Lever } from '@/domain/types'
 import { useLang } from '@/i18n/lang'
 import { formatCrore, formatFixed, formatTaka } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
-export function useStepNames(fee: number) {
+export function useStepNames() {
   const { t, lang } = useLang()
+  const { model } = useAppData()
+  const fee = modelInput(model, 'cod_fee_tk')
+  const charge = modelInput(model, 'seller_charge_tk')
   const names: Record<string, string> = {
     today: t('Last year', 'গত বছর'),
     dispatch: t('Actions before dispatch', 'পাঠানোর আগের পদক্ষেপ'),
     ads: t('Ad cut chosen by the engine', 'ইঞ্জিনের বাছাই করা বিজ্ঞাপন কমানো'),
     fee: t(`Tk ${fee} cash fee: pricing, not AI`, `ক্যাশ অন ডেলিভারিতে ${formatTaka(fee, 'bn')} ফি: এটি মূল্যনীতি, এআই নয়`),
-    sellers: t('Seller checks and Tk 100 charge', 'বিক্রেতা যাচাই ও ৳১০০ চার্জ'),
-    running: t('Running costs', 'চালানোর খরচ'),
+    sellers: t(`Seller checks and Tk ${charge} charge`, `বিক্রেতা যাচাই ও ${formatTaka(charge, 'bn')} চার্জ`),
+    running: t('Running costs', 'পরিচালনা খরচ'),
     month12: t('Month 12', '১২তম মাসে'),
   }
   const levers: Record<Lever, string> = {
@@ -34,9 +38,9 @@ export function LeverTag({ lever, label }: { lever: string; label: string }) {
   return <StatusBadge status={{ tone: lever === 'engine' ? 'info' : 'unknown', label }} />
 }
 
-export function Waterfall({ steps, fee, target, labelledBy }: { steps: BridgeStep[]; fee: number; target: number; labelledBy: string }) {
+export function Waterfall({ steps, target, labelledBy }: { steps: BridgeStep[]; target: number; labelledBy: string }) {
   const { t, lang } = useLang()
-  const names = useStepNames(fee)
+  const names = useStepNames()
 
   let total = 0
   const bars = steps.map((step) => {
@@ -88,7 +92,7 @@ export function Waterfall({ steps, fee, target, labelledBy }: { steps: BridgeSte
       <p className="mt-2 text-xs text-fg-muted">
         {t(
           `Dashed line: the target of ${formatCrore(target, lang)}. A minus makes the loss smaller. The outlined bar is a cost that adds to it.`,
-          `ড্যাশ দেওয়া দাগ: লক্ষ্য ${formatCrore(target, lang)}। বিয়োগ চিহ্ন মানে লোকসান কমে। ফাঁপা দণ্ডটি খরচ, যা লোকসানে যোগ হয়।`,
+          `ড্যাশ দেওয়া দাগ: লক্ষ্য ${formatCrore(target, lang)}। বিয়োগ চিহ্ন মানে লোকসান কমে। ফাঁকা বারটি খরচ, যা লোকসানে যোগ হয়।`,
         )}
       </p>
     </div>

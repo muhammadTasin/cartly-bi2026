@@ -9,7 +9,7 @@ function Fallback() {
   const { t } = useLang()
   return (
     <div role="alert" className="mx-auto mt-8 max-w-md rounded-panel border border-line bg-surface p-6 text-center">
-      <p className="text-lg font-semibold">{t('This page stopped working', 'এই পাতাটি কাজ করা বন্ধ করেছে')}</p>
+      <p className="text-lg font-semibold">{t('This page stopped working', 'এই পাতাটি আর কাজ করছে না')}</p>
       <p className="mt-2 text-sm text-fg-muted">{t('Reload the page to start again.', 'আবার শুরু করতে পাতাটি রিলোড করুন।')}</p>
       <Button className="mt-4" variant="primary" onClick={() => window.location.reload()}>
         <RotateCcw aria-hidden /> {t('Reload', 'রিলোড')}

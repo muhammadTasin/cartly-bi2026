@@ -9,7 +9,7 @@ import type { T } from '@/domain/status'
 import { ACTION_IDS, MODES, type Action, type ActionId } from '@/domain/types'
 import { useLang } from '@/i18n/lang'
 import { formatNumber, formatTaka } from '@/lib/format'
-import { usePolicy } from '@/state/PolicyState'
+import { usePolicy, type Param } from '@/state/PolicyState'
 
 function about(id: ActionId, t: T): string {
   return {
@@ -36,8 +36,14 @@ export function PolicyPage() {
   const done = (id: Action) => decisions.filter((d) => d.executed === id).length
   const perThousand = (total: number) => formatTaka(orders.length ? (total / orders.length) * 1000 : 0, lang, { maximumFractionDigits: 0 })
   const count = (n: number) => formatNumber(n, lang)
-  const kindOf = (id: ActionId, field: 'cost_tk' | 'effect' | 'min_risk') => file.actions.find((a) => a.id === id)![field].kind
-  const sampleName = t(`On the ${count(orders.length)} sample orders`, `${count(orders.length)}টি নমুনা অর্ডারে`)
+  const tag = (id: ActionId, field: Param) => {
+    const start = file.actions.find((a) => a.id === id)![field]
+    return <SourceTag kind={start.kind} changed={Math.abs(config.actions[id][field] - start.value) > 1e-9} />
+  }
+  const sampleName = t(
+    `On the ${count(orders.length)} sample orders, before staff changes`,
+    `${count(orders.length)}টি নমুনা অর্ডারে, কর্মী পদক্ষেপ বদলানোর আগে`,
+  )
   const cell = 'num border-b border-line px-3 py-2 text-right'
 
   return (
@@ -46,10 +52,10 @@ export function PolicyPage() {
         title={t('What the engine may do on its own', 'ইঞ্জিন নিজে থেকে কী করতে পারবে')}
         description={t(
           'Watch only suggests. Auto does it. Off ignores it. Change one and the counts move.',
-          '“শুধু দেখবে” পরামর্শ দেয়, “নিজে করবে” কাজটি করে, “বন্ধ” থাকলে বাদ যায়। বদলালেই সংখ্যা বদলাবে।',
+          '“শুধু পরামর্শ” থাকলে ইঞ্জিন কেবল জানায়, “নিজে করবে” থাকলে কাজটি করে, “বন্ধ” থাকলে বাদ যায়। বদলালেই সংখ্যা বদলাবে।',
         )}
         actions={
-          <Button onClick={reset}>{t('Reset to starting values', 'শুরুর মানে ফিরে যান')}</Button>
+          <Button onClick={reset}>{t('Reset to starting values', 'শুরুর সেটিংসে ফিরে যান')}</Button>
         }
       />
       <p className="mb-4 rounded-panel border-l-4 border-primary bg-surface px-3 py-2 text-sm font-semibold">
@@ -85,7 +91,7 @@ export function PolicyPage() {
                 <div className="mt-2 grid grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] gap-x-6 gap-y-2">
                   <SliderField
                     label={t('Cost per order (Tk)', 'প্রতি অর্ডারে খরচ (৳)')}
-                    tag={<SourceTag kind={kindOf(id, 'cost_tk')} />}
+                    tag={tag(id, 'cost_tk')}
                     value={rule.cost_tk}
                     max={COST_MAX[id]}
                     step={0.5}
@@ -94,23 +100,23 @@ export function PolicyPage() {
                   <SliderField
                     label={
                       id === 'address'
-                        ? t('Unreachable failures it prevents (%)', 'খুঁজে না পাওয়ার যত ব্যর্থতা ঠেকায় (%)')
-                        : t('Failures it prevents (%)', 'যত ব্যর্থতা ঠেকায় (%)')
+                        ? t('Unreachable failures it prevents (%)', 'ক্রেতাকে না পেয়ে ব্যর্থ ডেলিভারির যত ভাগ ঠেকায় (%)')
+                        : t('Failures it prevents (%)', 'ব্যর্থ ডেলিভারির যত ভাগ ঠেকায় (%)')
                     }
-                    tag={<SourceTag kind={kindOf(id, 'effect')} />}
+                    tag={tag(id, 'effect')}
                     value={tenth(rule.effect * 100)}
                     max={100}
                     step={0.1}
-                    onChange={(v) => setParam(id, 'effect', v / 100)}
+                    onChange={(v) => setParam(id, 'effect', tenth(v) / 100)}
                   />
                   {id === 'prepay' ? (
                     <SliderField
                       label={t('Only when risk is at least (%)', 'ঝুঁকি অন্তত কত হলে (%)')}
-                      tag={<SourceTag kind={kindOf(id, 'min_risk')} />}
+                      tag={tag(id, 'min_risk')}
                       value={tenth(rule.min_risk * 100)}
                       max={100}
                       step={1}
-                      onChange={(v) => setParam(id, 'min_risk', v / 100)}
+                      onChange={(v) => setParam(id, 'min_risk', tenth(v) / 100)}
                     />
                   ) : null}
                 </div>
