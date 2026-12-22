@@ -1,0 +1,195 @@
+@import '@fontsource/archivo/latin-400.css';
+@import '@fontsource/archivo/latin-600.css';
+@import '@fontsource/archivo-narrow/latin-700.css';
+
+/*
+ * Anek Bangla carries Bangla only; Latin letters stay in Archivo. One weight
+ * is loaded and declared for 400 to 700, so the browser never fakes a bold.
+ */
+@font-face {
+  font-family: 'Cartly Bangla';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../../node_modules/@fontsource/anek-bangla/files/anek-bangla-bengali-500-normal.woff2') format('woff2');
+  unicode-range: U+0964-0965, U+0980-09FF, U+200C-200D;
+}
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Design tokens (RGB channels so Tailwind can apply alpha). Shared with the
+ * pitch deck. Amber means only "our assumption" or "a person should look".
+ */
+:root {
+  /* The sidebar, in both modes. */
+  --ink: 23 34 59; /* #17223B */
+  --ink-soft: 34 49 90; /* #22315A */
+  --ink-line: 46 58 90; /* #2E3A5A */
+
+  --canvas: 245 247 252; /* #F5F7FC */
+  --surface: 255 255 255;
+  --surface-sunk: 238 242 250; /* #EEF2FA */
+  --line: 214 222 240; /* #D6DEF0 */
+  --line-strong: 185 198 227; /* #B9C6E3 */
+
+  --fg: 23 34 59; /* #17223B */
+  --fg-muted: 70 83 111; /* #46536F */
+  --fg-subtle: 95 107 135; /* #5F6B87 */
+
+  /* Carbon blue: structure and actions. */
+  --primary: 47 91 208; /* #2F5BD0 */
+  --primary-hover: 37 73 171; /* #2549AB */
+  --primary-tint: 232 238 250; /* #E8EEFA */
+
+  /* Delivered: mark, text, tint. */
+  --teal: 14 138 96; /* #0E8A60 */
+  --teal-strong: 10 107 74; /* #0A6B4A */
+  --teal-tint: 226 244 236; /* #E2F4EC */
+
+  --success: 10 107 74;
+  --success-tint: 226 244 236;
+  --success-edge: 124 199 168; /* #7CC7A8 */
+
+  /* Tape: our assumption, or needs a person. */
+  --review: 122 82 0; /* #7A5200 */
+  --review-tint: 255 243 207; /* #FFF3CF */
+  --review-edge: 242 183 5; /* #F2B705 */
+
+  /* Returned: failed, or a target missed. */
+  --danger: 168 43 23; /* #A82B17 */
+  --danger-tint: 252 233 229; /* #FCE9E5 */
+  --danger-edge: 239 164 151; /* #EFA497 */
+
+  --info: 37 73 171;
+  --info-tint: 232 238 250;
+  --info-edge: 185 198 227;
+
+  --stale: 122 82 0;
+  --stale-tint: 255 243 207;
+  --stale-edge: 242 183 5;
+
+  --unknown: 70 83 111;
+  --unknown-tint: 238 242 250;
+  --unknown-edge: 214 222 240;
+
+  /* Text on solid primary fills. */
+  --on-fill: 255 255 255;
+
+  /* Chart marks: never used for words. */
+  --mark: 47 91 208; /* #2F5BD0 */
+  --mark-other: 95 107 135; /* #5F6B87 */
+
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --canvas: 14 20 36; /* #0E1424 */
+  --surface: 23 32 54; /* #172036 */
+  --surface-sunk: 31 42 69; /* #1F2A45 */
+  --line: 46 58 90;
+  --line-strong: 70 86 128; /* #465680 */
+
+  --fg: 233 237 247; /* #E9EDF7 */
+  --fg-muted: 180 191 216; /* #B4BFD8 */
+  --fg-subtle: 147 160 190; /* #93A0BE */
+
+  --primary: 143 174 245; /* #8FAEF5 */
+  --primary-hover: 169 193 248; /* #A9C1F8 */
+  --primary-tint: 34 49 90;
+
+  --teal: 47 167 123; /* #2FA77B */
+  --teal-strong: 111 211 168; /* #6FD3A8 */
+  --teal-tint: 20 58 46; /* #143A2E */
+
+  --success: 111 211 168;
+  --success-tint: 20 58 46;
+  --success-edge: 44 122 92; /* #2C7A5C */
+
+  --review: 246 201 90; /* #F6C95A */
+  --review-tint: 62 47 11; /* #3E2F0B */
+  --review-edge: 242 183 5;
+
+  --danger: 245 154 138; /* #F59A8A */
+  --danger-tint: 72 27 20; /* #481B14 */
+  --danger-edge: 153 64 47; /* #99402F */
+
+  --info: 169 193 248;
+  --info-tint: 34 49 90;
+  --info-edge: 70 86 128;
+
+  --stale: 246 201 90;
+  --stale-tint: 62 47 11;
+  --stale-edge: 242 183 5;
+
+  --unknown: 180 191 216;
+  --unknown-tint: 31 42 69;
+  --unknown-edge: 46 58 90;
+
+  --on-fill: 14 20 36;
+
+  --mark: 108 143 239; /* #6C8FEF */
+  --mark-other: 147 160 190; /* #93A0BE */
+
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    font-family: theme('fontFamily.sans');
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    /* Keeps a focused control clear of the sticky header and bottom bar. */
+    scroll-padding: 7rem 0 5rem;
+  }
+  body {
+    @apply bg-canvas text-base text-fg;
+  }
+  /* Bangla conjuncts need more vertical room than Latin. */
+  html[lang='bn'] body {
+    line-height: 1.6;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-bold text-fg;
+    text-wrap: balance;
+  }
+  button,
+  a,
+  select,
+  input,
+  label {
+    touch-action: manipulation;
+  }
+  :focus-visible {
+    outline: 2px solid rgb(var(--primary));
+    outline-offset: 2px;
+  }
+  /* The ring is lighter on the ink sidebar. */
+  .on-ink :focus-visible {
+    outline-color: #8faef5;
+  }
+  ::selection {
+    background: rgb(var(--primary) / 0.18);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Numbers that line up in tables. */
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+}
