@@ -1,0 +1,8 @@
+openpyxl
+python-docx
+numpy
+pandas
+scikit-learn
+pypdf
+pillow
+pytest
