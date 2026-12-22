@@ -330,7 +330,7 @@ def test_committed_json_is_current():
 **Slide 1, cover.** Topic 0, no tracking line.
 - Line: "To the board of Cartly Ltd. from" team name and members.
 - Headline: "Stop paying for parcels that come back"
-- Sentence: "Cartly Order Trust Engine: one prediction for every order. Will this customer accept the parcel, and come back? Beside it, a Tk 20 fee on cash orders."
+- Sentence: "Cartly Order Trust Engine: one prediction for every order. Will this customer accept the parcel, and come back? Beside it, a price change, not AI: a Tk 20 fee on cash orders."
 - Three ruled fields: "Loss, at most Tk 26 crore": 25.69 crore (A). "Deliveries, at least 1.9 million": 1,904,143 (A). "Budget, at most Tk 6 crore": 3.5 crore (A). Under them: "All three are met, with only Tk 0.31 crore and 4,143 deliveries to spare. Slide 9 shows what breaks it. A = our assumption."
 - Visual: two large rotated stamps, "Delivered, Cartly earns Tk 63" and "Returned, Cartly loses Tk 200".
 
@@ -385,7 +385,7 @@ def test_committed_json_is_current():
   - Other districts, 40%, 26% fail, -5.4: an address a rider can find; landmark check and map pin.
   - Dhaka and Chattogram, 60%, 16% and 21% fail, +20.9 and +7.8: a delivery time that suits them; choose another day.
   - Small sellers, about 4,000, many run from a Facebook page: a one-screen listing check and a clear rule on faults.
-- "Why cash: some online sellers took payment and never delivered (case, section 2). More than 90% of online shoppers in Bangladesh prefer cash on delivery (US country commercial guide, March 2026)."
+- "Why cash: some online sellers took payment and never delivered (case, section 2). More than 90% of e-commerce users in Bangladesh prefer cash on delivery (e-CAB, cited in the US country commercial guide, March 2026)."
 - Source: "Case sections 1, 2 and 4; trade.gov Bangladesh e-commerce guide. Customer type and region overlap."
 
 **Slide 6, topic 4.** "Start simple, prove it on past orders, and only then let it act"
@@ -432,7 +432,7 @@ def test_committed_json_is_current():
 - Before and after: contribution per order placed Tk 8.4 to Tk 35.3, of which the fee is Tk 13.1 (A); running cost per order Tk 7.2, about Tk 5.1 at double the orders if team and cloud stay the same size (A); cash lasts 17 months at today's loss, about 22 at the month-12 loss (A).
 - "If failures fall further than planned, the fee can come down."
 - "Why it holds at Eid": messages need no extra staff; calls go only where they are worth most; tested on past Eid months.
-- Later options, "not in our numbers": seller quality score; the best courier for each area; instalments for proven customers; a service for small Facebook sellers after month 12 (at least 50,000 business pages, US country commercial guide, March 2026).
+- Later options, "not in our numbers": seller quality score; the best courier for each area; instalments for proven customers; a service for small Facebook sellers after month 12 (over 50,000 e-commerce Facebook pages, US country commercial guide, March 2026).
 - "This does not make Cartly profitable on its own. It buys time and makes each order worth keeping."
 - Source: "Our calculation; trade.gov Bangladesh e-commerce guide."
 
