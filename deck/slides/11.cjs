@@ -4,7 +4,7 @@ const { arrowRight } = require('../charts.cjs')
 
 module.exports = (m) => {
   const { facts, base } = m
-  claim(base.running_per_order_double_tk < base.running_per_order_tk, 'The same score gets cheaper with volume')
+  claim(base.running_per_order_double_tk < base.running_per_order_tk, 'The same engine gets cheaper with volume')
   claim(pick(m.cases, 'base').loss > 0, 'This does not make Cartly profitable on its own')
 
   const tk1 = (n) => `Tk${NB}${num(n, 1)}`
@@ -19,7 +19,7 @@ module.exports = (m) => {
   return {
     topic: 8,
     className: 's11',
-    headline: 'The same score gets cheaper with volume and opens the next decisions',
+    headline: 'The same engine gets cheaper with volume and opens the next decisions',
     source: 'Our calculation; trade.gov Bangladesh e-commerce guide.',
     body: `
 <div class="s11-main">

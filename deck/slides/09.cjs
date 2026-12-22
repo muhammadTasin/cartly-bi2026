@@ -68,7 +68,7 @@ module.exports = (m) => {
         `Above ${pct(breaks.fee_leave.volume, 1)} the volume target goes and the board chooses. Above ${pct(breaks.fee_leave.loss, 1)} both go and the fee is dropped.`],
       [assumption(3, `<b>The ad cut loses no more than ${A(share('first_time_lost'))} of first-time orders</b>, mostly people who would not return (${A(num(input(m, 'repeats_per_lost'), 3))} repeats each, against ${num(facts.repeats_per_customer)}).`),
         'Ads held back in matched districts. First read at six weeks, held to month 9.',
-        `Restore spending above ${pct(breaks.first_time_lost.volume, 1)}, or if those lost reordered more than ${num(breaks.repeats_per_lost.volume)} times a year.`],
+        `Restore spending if the cut loses more than ${pct(breaks.first_time_lost.volume, 1)}, or if those lost reordered more than ${num(breaks.repeats_per_lost.volume)} times a year.`],
     ], { head: ['Our three assumptions', "Test on Cartly's data", 'Stop rule'] })}
   </div>
 </div>`,

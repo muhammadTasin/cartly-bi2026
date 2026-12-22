@@ -58,7 +58,7 @@ module.exports = (m) => {
   <h3>Simpler plans, and what happens</h3>
   ${table([
     [`The fee and a blind ad cut, no engine`, `Loss ${A(`Tk${NB}${num(alt.fee_without_engine.loss)}${NB}crore`)} and only ${A(million(alt.fee_without_engine.delivered))} deliveries`],
-    ['Call every cash buyer', `Worth ${`Tk${NB}${num(alt.call_everyone.value_tk, 1)}`} an order at face value; a call costs ${tk(alt.call_everyone.cost_tk)} or more`],
+    ['Call every cash buyer', `Worth ${`Tk${NB}${num(alt.call_everyone.value_tk, 1)}`} an order if every cash buyer gained as September's did; a call costs ${tk(alt.call_everyone.cost_tk)} or more`],
     ['Prepayment only', `If more than ${pct(alt.prepaid_only_max_leavers)} of cash buyers leave, deliveries miss ${targets.delivered / 1e6}${NB}million`],
     ['Block the riskiest 20%', `Breaks the fairness rule. If they hold ${A('40%')} of failures: about ${thousand(alt.block_top20.good_orders_lost)} good deliveries lost, volume ${million(alt.block_top20.delivered)}.`],
     ['Bangla support chatbot', `All support on delivered orders costs ${`Tk${NB}${num(alt.chatbot_max_saving)}${NB}crore`}, under a third of the gap`],

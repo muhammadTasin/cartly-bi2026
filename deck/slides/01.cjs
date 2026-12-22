@@ -22,8 +22,8 @@ module.exports = (m, team) => {
   <p class="to">To the board of Cartly Ltd. from <b>${name}</b></p>
   <p class="members">${members}</p>
   <!--headline-->
-  <p class="pitch">Cartly Order Trust Engine: one prediction for every order.<br>
-    Will this customer accept the parcel, and come back?<br>
+  <p class="pitch">Cartly Order Trust Engine: one AI engine for every order.<br>
+    Will this customer accept the parcel, and order again?<br>
     Beside it, a price change, not AI: a ${A(tk(input(m, 'cod_fee_tk')))} fee on cash orders.</p>
   <div class="targets">
     ${field(`Loss, at most<br>${crore(targets.loss)}`, crore(base.loss))}

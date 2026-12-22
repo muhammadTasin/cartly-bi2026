@@ -50,6 +50,6 @@ ${table([
     ['<b>We cannot hire in time.</b>', 'Scorecard runs without new hires; recruit from month 0.', 'Head of technology'],
     [`<b>Sellers resist the ${A(`Tk${NB}${input(m, 'seller_charge_tk')}`)} charge.</b> Without it the loss is ${A(`Tk${NB}${num(noSeller.loss)}${NB}crore`)}.`,
       'Proven faults, photo evidence, warning first, appeal.', 'Head of seller relations'],
-  ], { head: ['Six risks, and the sign of each', 'What we do', 'Owner'], className: 's10-risks' })}`,
+  ], { head: ['Six risks', 'What we do', 'Owner'], className: 's10-risks' })}`,
   }
 }

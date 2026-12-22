@@ -24,7 +24,7 @@ module.exports = (m) => {
   return {
     topic: 2,
     className: 's4',
-    headline: 'One prediction per order, used twice: before we ship and before we advertise',
+    headline: 'One engine, used twice: before we ship and before we advertise',
     source: 'Case sections 2 and 4; thresholds are our calculation.',
     body: `
 <div class="s4-main">

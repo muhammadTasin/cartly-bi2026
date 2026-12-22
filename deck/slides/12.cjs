@@ -20,7 +20,7 @@ ${table(ROWS, { head: ['Work', 'Tool', 'How it was checked'] })}
 <p class="s12-ours">AI proposed options, including the cash fee, and drafted the assumptions.<br>
   The team chose the strategy, read every page and answers for the work.</p>
 <div class="s12-notes">
-  <p><b>Reused work.</b> The demo adapts interface components and decision-log patterns from SalesBondhu, an earlier product
+  <p><b>Reused work.</b> The demo adapts interface components from SalesBondhu, an earlier product
     built by our team member Tasfiq Tasin. No client data or branding was copied.</p>
   <p><b>Outside source.</b> US country commercial guide for Bangladesh, March 2026. All other figures come from the official
     case or are marked as our assumptions.</p>
