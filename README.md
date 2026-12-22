@@ -32,7 +32,7 @@ Open the address it prints. Opening the built file by double-clicking shows a bl
 
 ## Rebuild the files
 
-You need Python 3.13, Node 22 with Playwright, LibreOffice and `pip install -r requirements.txt`. Run these from the top folder, in this order, because each step reads the one before.
+You need Python 3.13, Node 22 with Playwright, LibreOffice, poppler (for `pdftotext`, `pdffonts` and `pdfinfo`) and `pip install -r requirements.txt`. Run these from the top folder, in this order, because each step reads the one before.
 
 ```bash
 python3 -m finance.model
@@ -46,12 +46,13 @@ NODE_PATH=$(npm root -g) node deck/build.cjs submission/Cartly-Pitch-Deck.pdf
 
 ## Where the numbers come from
 
-`finance/model.py` works out every result from the official case (`docs/case/`) and our assumptions, and writes `finance/out/model.json`. The deck, summary, workbook and demo read that file. Our assumptions are marked with a yellow A.
+`finance/model.py` works out every result from the official case (`docs/case/`) and our assumptions, and writes `finance/out/model.json`. The deck, summary, workbook and demo read that file. Our assumptions are marked in each file: a yellow A in the deck and the demo, amber cells in the workbook, and words such as "we assume" in the summary. The demo puts the A by the assumed settings and figures, not on every result worked from them.
 
 ## Check everything
 
 ```bash
 python3 -m pytest -q
+NODE_PATH=$(npm root -g) node deck/check.cjs submission/Cartly-Pitch-Deck.pdf
 python3 scripts/check_submission.py
 cd web && npm run typecheck && npm run lint && npm test
 ```
@@ -60,7 +61,7 @@ cd web && npm run typecheck && npm run lint && npm test
 
 1. Both team members read every slide and both pages of the summary. Slide 12 says you did.
 2. Open the summary in Microsoft Word, check that it is still two pages, and export it as a PDF so it uses the real Times New Roman.
-3. Run `scripts/check_submission.py`.
+3. Run `python3 scripts/check_submission.py --final`.
 4. Submit the deck PDF and the summary PDF by 24 December 2026, 11:59 PM Bangladesh time.
 
 ## How AI was used
