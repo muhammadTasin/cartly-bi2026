@@ -1,9 +1,11 @@
 """The last check before the team submits: the deck, the two-page summary and the workbook.
 
-    python3 scripts/check_submission.py [--submission DIR] [--model FILE]
+    python3 scripts/check_submission.py [--final] [--submission DIR] [--model FILE]
 
 It rebuilds and changes nothing. Each line is PASS, FAIL or OWNER (only a person can do it); it exits 1 on any FAIL.
-Expected figures are read from model.json. The deck's layout and A tags are checked by deck/check.cjs, not here.
+Expected figures are read from model.json; only the test design (20%, 40%, 40,000 orders) is stated here.
+With --final, a summary PDF that was not exported from Word fails.
+The deck's layout and A tags are checked by deck/check.cjs, not here.
 Needs pdftotext, pdffonts and pdfinfo (poppler) and soffice (LibreOffice).
 """
 import argparse
@@ -27,6 +29,9 @@ from pypdf import PdfReader
 ROOT = Path(__file__).resolve().parent.parent
 DECK, DOCX = "Cartly-Pitch-Deck.pdf", "Cartly-Executive-Summary.docx"
 PDF, XLSX = "Cartly-Executive-Summary.pdf", "Cartly-Financial-Model.xlsx"
+ALLOWED = (DECK, DOCX, PDF, XLSX)                 # nothing else belongs in the submission folder
+# The test design on slide 9 and in the summary. model.json does not hold these.
+GATE_TOP, GATE_HOLDS, TRIAL_ORDERS = "20%", "40%", "40,000"
 AUTHOR = "Tasfiq Tasin"
 AUTHORS = {AUTHOR, "muhammadTasin"}      # the second is the GitHub login, used when merging on the website
 CLIENT_NAMES = re.compile(r"\b(aqua|elite)\b", re.IGNORECASE)
@@ -77,14 +82,14 @@ def check_deck(pages, sizes, fonts):
     wrong = [f"page {n}" for n, (width, height) in enumerate(sizes, 1) if abs(width / height - 16 / 9) > 0.01]
     foreign = [name for name, embedded in fonts if not (embedded and re.search("Archivo|AnekBangla", name))]
     last = flat(pages[-1]).lower() if pages else ""
-    unsaid = [words for words in ("AI tools", "SalesBondhu") if words.lower() not in last]
+    unsaid = [words for words in ("AI tools", "Claude", "SalesBondhu") if words.lower() not in last]
     return [
         result(0 < len(sizes) <= 12, "deck: at most 12 pages", f"{len(sizes)} pages"),
         result(bool(sizes) and not wrong, "deck: every page is 16:9", ", ".join(wrong)),
         result(bool(fonts) and not foreign, "deck: only Archivo and Anek Bangla, all embedded",
                ", ".join(foreign) or "no fonts"),
         result(absent is None, "deck: the eight topics in order", f"topics missing or out of order at '{absent}'"),
-        result(not unsaid, "deck: the last page names the AI tools and SalesBondhu",
+        result(not unsaid, "deck: the last page names the AI tools, Claude and SalesBondhu",
                f"it never says {' or '.join(unsaid)}"),
     ]
 
@@ -168,12 +173,13 @@ def docx_pages(path):
         return len(PdfReader(Path(folder) / f"{Path(path).stem}.pdf").pages)
 
 
-def check_summary_pdf(pages, fonts, pdf_text, docx_text):
+def check_summary_pdf(pages, fonts, pdf_text, docx_text, final=False):
     names = [name.split("+")[-1] for name, _ in fonts]
     if names and all("TimesNewRoman" in name for name in names):
         font = ("PASS", "summary PDF: font is TimesNewRoman")
     elif names and all(re.search("TimesNewRoman|LiberationSerif", name) for name in names):
-        font = ("OWNER", "summary PDF: font is LiberationSerif, not Times New Roman: export the PDF from Word")
+        font = ("FAIL" if final else "OWNER",
+                "summary PDF: font is LiberationSerif, not Times New Roman: export the PDF from Word")
     else:
         font = ("FAIL", f"summary PDF: font is not Times New Roman: {', '.join(names) or 'none'}")
     return [result(pages == 2, "summary PDF: two pages", f"{pages} pages"), font,
@@ -341,6 +347,72 @@ def check_words(documents, team):
     return results
 
 
+# --- the team, the case table and the tests -----------------------------------------------------------------------
+
+def check_team(documents, team):
+    """The team and each member: on the deck's cover, and in both copies of the summary."""
+    names = [team.get("team_name"), *(m.get("name") for m in team.get("members") or [])]
+    results = []
+    for doc, pages in documents.items():
+        text = flat(" ".join(pages[:1] if doc == "deck" else pages))
+        missing = [name for name in names
+                   if name and not re.search(rf"(?<!\w){re.escape(flat(name))}(?!\w)", text)]
+        where = "deck: the cover names" if doc == "deck" else f"{doc}: names"
+        results.append(result(not missing, f"{where} the team and each member", f"not found: {', '.join(missing)}"))
+    return results
+
+
+def slide_9(deck):
+    return flat(deck[8]) if len(deck) > 8 else ""
+
+
+def check_cases(deck, model):
+    """Slide 9: after each case's loss and deliveries, the right "met" or "missed"."""
+    text, mark = slide_9(deck), {True: "met", False: "missed"}
+    wrong = [case["label"] for case in model["cases"] if not re.search(
+        rf"(?<![0-9.,]){case['loss']:.2f} {mark[case['meets_loss']]} "
+        rf"{case['delivered']:,} {mark[case['meets_volume']]}\b", text)]
+    return [result(not wrong, "deck: slide 9 has the right met or missed beside every case",
+                   f"wrong or absent for {', '.join(wrong)}")]
+
+
+def limits(model, deck):
+    """(name, words to find) for each limit, as slide 9 puts it or as the summary does.
+
+    The summary gives only the first of the two fee limits."""
+    points = f"{model['checks']['points_needed'] * 100:.0f}"
+    volume, loss = (f"{model['breaks']['fee_leave'][target]:.1%}" for target in ("volume", "loss"))
+    trial = (rf"\bUnder {points} fewer per 100\b" if deck else rf"\bat least {points} fewer failures per 100\b")
+    fee = ((f"the fee limits, {volume} and {loss}", rf"\bAbove {re.escape(volume)}.*\bAbove {re.escape(loss)}") if deck
+           else (f"the fee limit, {volume}", rf"\bno more than {re.escape(volume)}"))
+    return [
+        (f"the gate's pass line, {GATE_TOP} and {GATE_HOLDS}",
+         rf"(?<![0-9.]){GATE_TOP}[^.]{{0,60}}\bat least {GATE_HOLDS}"),
+        (f"the trial size, {TRIAL_ORDERS}", rf"(?<![0-9.,]){TRIAL_ORDERS} cash orders"),
+        (f"the trial's limit, {points} fewer per 100", trial),
+        fee,
+    ]
+
+
+def check_tests(documents, model):
+    """The tests that can stop the plan, with their limits: on slide 9 and in both copies of the summary."""
+    results = []
+    for doc, pages in documents.items():
+        deck = doc == "deck"
+        text = slide_9(pages) if deck else flat(" ".join(pages))
+        results += [result(bool(re.search(words, text)), f"{doc}: {'slide 9 ' if deck else ''}states {name}")
+                    for name, words in limits(model, deck)]
+    return results
+
+
+def check_folder(submission):
+    """Only the four files. The "~$" lock file that Word or Excel keeps beside an open one may stay."""
+    extra = sorted(path.name for path in submission.iterdir() if path.name not in ALLOWED
+                   and not (path.name.startswith("~$") and any(name.endswith(path.name[2:]) for name in ALLOWED)))
+    return [result(not extra, "submission folder: only the deck, the summary and the workbook",
+                   f"unexpected: {', '.join(extra)}")]
+
+
 # --- the repository -----------------------------------------------------------------------------------------------
 
 def file_text(path):
@@ -387,7 +459,7 @@ def guarded(label, check):
         return [("FAIL", f"{label}: could not be checked: {error}")]
 
 
-def check_all(submission, model, team, root):
+def check_all(submission, model, team, root, final=False):
     documents = {}
 
     def deck(path):
@@ -403,7 +475,7 @@ def check_all(submission, model, team, root):
     def pdf(path):
         documents["summary PDF"] = pages = pdf_pages(path)
         docx_text = " ".join(documents.get("summary docx", []))
-        return check_summary_pdf(len(pages), pdf_fonts(path), " ".join(pages), docx_text)
+        return check_summary_pdf(len(pages), pdf_fonts(path), " ".join(pages), docx_text, final)
 
     results = []
     for label, name, check in (("deck", DECK, deck), ("summary docx", DOCX, docx), ("summary PDF", PDF, pdf),
@@ -414,7 +486,11 @@ def check_all(submission, model, team, root):
         else:
             results.append(("FAIL", f"{label}: {name} not found in {submission}"))
     if documents:
-        results += guarded("cross-document", lambda: check_figures(documents, model) + check_words(documents, team))
+        results += guarded("cross-document", lambda: check_figures(documents, model) + check_words(documents, team)
+                           + check_team(documents, team) + check_tests(documents, model))
+    if "deck" in documents:
+        results += guarded("slide 9", lambda: check_cases(documents["deck"], model))
+    results += guarded("submission folder", lambda: check_folder(submission))
     results += guarded("client names", lambda: check_names(root, sorted(submission.glob("*"))))
     results += guarded("commits", lambda: check_commits(root))
     return results + REMINDERS
@@ -424,9 +500,11 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--submission", type=Path, default=ROOT / "submission", help="folder with the files to submit")
     parser.add_argument("--model", type=Path, default=ROOT / "finance" / "out" / "model.json", help="model.json")
+    parser.add_argument("--final", action="store_true",
+                        help="the last check before submitting: the summary PDF must come from Word")
     options = parser.parse_args(argv)
     model, team = (json.loads(path.read_text(encoding="utf-8")) for path in (options.model, ROOT / "team.json"))
-    results = check_all(options.submission.resolve(), model, team, ROOT)
+    results = check_all(options.submission.resolve(), model, team, ROOT, options.final)
     for status, text in results:
         print(f"{status:<5}  {text}")
     return int(any(status == "FAIL" for status, _ in results))
