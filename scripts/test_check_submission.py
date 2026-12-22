@@ -8,6 +8,7 @@ from pathlib import Path
 import openpyxl
 import pytest
 from docx import Document
+from docx.oxml.ns import qn
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.shared import Mm, Pt
 
@@ -195,6 +196,12 @@ def test_a_wrong_or_missing_met_beside_a_case_fails(real, old, new, case):
     assert found.endswith(f"wrong or absent for {case}"), found
 
 
+def test_two_case_names_swapped_on_slide_9_fail(real):
+    copy_ = spoiled(real[0], "deck", 8, ("No cash fee", "X"), ("No ad cut", "No cash fee"), ("X", "No ad cut"))
+    (found,) = fails(check.check_cases(copy_["deck"], MODEL))
+    assert found.endswith("No cash fee, No ad cut"), found
+
+
 @pytest.mark.parametrize("name, page, swaps, expect", [
     ("deck", 8, [("riskiest 20%", "riskiest 30%")], "pass line"),
     ("deck", 8, [("at least 40% of failures", "at least 30% of failures")], "pass line"),
@@ -202,6 +209,8 @@ def test_a_wrong_or_missing_met_beside_a_case_fails(real, old, new, case):
     ("deck", 8, [("Under 5 fewer per 100", "Under 3 fewer per 100")], "fewer per 100"),
     ("deck", 8, [("Under 5 fewer per 100", "Above 5 fewer per 100")], "fewer per 100"),
     ("deck", 8, [("Above 2.3%", "Under 2.3%")], "fee limits"),
+    ("deck", 8, [("2.3% deliveries miss", "2.3% both targets miss")], "fee limits"),
+    ("deck", 9, [("over 2.3%", "over X"), ("over 7.7%", "over 2.3%"), ("over X", "over 7.7%")], "slide 10"),
     ("deck", 8, [("Above 7.7%", "Above 6.5%")], "fee limits"),
     ("deck", 8, [("Above 2.3%", "Above X"), ("Above 7.7%", "Above 2.3%"), ("Above X", "Above 7.7%")], "fee limits"),
     ("summary docx", 0, [("at least 40% of failures", "at least 30% of failures")], "pass line"),
@@ -253,6 +262,13 @@ def test_any_other_file_fails(folder, name):
     (folder / name).write_text("x")
     (found,) = fails(check.check_folder(folder))
     assert name in found
+
+
+@pytest.mark.parametrize("name", [".DS_Store", "Thumbs.db", "desktop.ini", "~WRL0003.tmp",
+                                  ".~lock.Cartly-Executive-Summary.docx#"])
+def test_files_the_system_leaves_behind_are_ignored(folder, name):
+    (folder / name).write_text("x")
+    assert not fails(check.check_folder(folder))
 
 
 def test_a_subfolder_fails(folder):
@@ -351,6 +367,23 @@ def test_times_new_roman_passes_liberation_waits_for_the_owner_and_others_fail()
     assert font_status("BAAAAA+LiberationSerif-Bold", "CAAAAA+LiberationSerif") == ["OWNER"]
     assert font_status("BAAAAA+LiberationSerif", "CAAAAA+Calibri") == ["FAIL"]
     assert font_status() == ["FAIL"]
+
+
+@pytest.mark.parametrize("row, name", [
+    ("BCDEEE+TimesNewRomanPSMT             TrueType          WinAnsi          yes yes yes     12  0", "BCDEEE+TimesNewRomanPSMT"),
+    ("BCDEEE+Times New Roman,Bold          TrueType          WinAnsi          yes yes yes      5  0", "BCDEEE+TimesNewRoman,Bold"),
+    ("BCDFEE+Times New Roman               CID TrueType      Identity-H       yes yes yes      9  0", "BCDFEE+TimesNewRoman"),
+])
+def test_a_font_name_with_spaces_is_read_whole(row, name):
+    assert check.font_row(row) == (name, True)
+
+
+def test_a_run_that_leaves_its_font_to_a_times_new_roman_style_is_fine(built, tmp_path):
+    def strip(d):
+        for p in d.paragraphs:
+            for r in p.runs:
+                r._r.rPr.remove(r._r.rPr.find(qn("w:rFonts")))
+    assert not fails(check.check_docx(altered(built, tmp_path, strip), TEAM))
 
 
 def test_final_turns_the_stand_in_font_into_a_fail():

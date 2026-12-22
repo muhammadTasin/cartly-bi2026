@@ -4,7 +4,7 @@ import pytest
 from engine import estimate
 
 # Share of failures held by the riskiest 20% of orders: (low, high) fewer failures per 100.
-SPREAD = {0.35: (2.8, 3.9), 0.40: (3.5, 4.6), 0.45: (4.4, 5.4), 0.50: (5.2, 6.3), 0.55: (6.1, 7.2)}
+SPREAD = {0.35: (2.6, 3.9), 0.40: (3.1, 4.4), 0.45: (3.9, 5.2), 0.50: (4.8, 6.1), 0.55: (5.8, 7.1)}
 
 
 def to_one_place(numbers):
@@ -23,6 +23,16 @@ def test_the_message_is_added_to_another_action_but_never_twice_and_never_to_a_s
 def test_an_address_check_prevents_only_the_unreachable_failures():
     alone, _ = estimate.fewer_per_100([0.3], [0.9])
     assert alone == pytest.approx(100 * 0.3 * 0.9 * 0.35)
+
+
+def test_a_limit_on_calls_keeps_the_most_useful_ones_and_the_rest_get_the_next_best_action():
+    # Both orders want a call. Only the riskier one gets it, and the other gets its best action without one.
+    alone, _ = estimate.fewer_per_100([0.40, 0.50], [0.0, 0.0], calls=0.5)
+    assert alone == pytest.approx(100 * (0.50 * 4 / 18 + 0.40 * 0.08) / 2)
+
+
+def test_the_estimate_calls_no_more_than_the_plan_pays_for():
+    assert estimate.CALL_SHARE == pytest.approx(0.08, abs=0.005)
 
 
 @pytest.mark.parametrize("share", [0.35, 0.55])

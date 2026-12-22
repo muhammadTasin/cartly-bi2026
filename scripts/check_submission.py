@@ -33,6 +33,8 @@ ALLOWED = (DECK, DOCX, PDF, XLSX)                 # nothing else belongs in the 
 # The test design on slide 9 and in the summary. model.json does not hold these.
 GATE_TOP, GATE_HOLDS, TRIAL_ORDERS = "20%", "40%", "40,000"
 AUTHOR = "Tasfiq Tasin"
+# Files that Windows, macOS, Word and LibreOffice leave behind on their own.
+SYSTEM_FILE = re.compile(r"(\.DS_Store|Thumbs\.db|desktop\.ini|\.~lock\..*#|~WRL\d+\.tmp)$", re.I)
 AUTHORS = {AUTHOR, "muhammadTasin"}      # the second is the GitHub login, used when merging on the website
 NAMES_FILE = "client-names.txt"                  # one client name per line; git does not track it
 # An attribution line starts the line, after any emoji; the same words inside a sentence do not count.
@@ -65,8 +67,15 @@ def pdf_pages(path):
 
 
 def pdf_fonts(path):
-    """(name, embedded) for each font; a pdffonts row ends: emb sub uni object generation."""
-    return [(row.split()[0], row.split()[-5] == "yes") for row in run("pdffonts", str(path)).splitlines()[2:]]
+    """(name, embedded) for each font."""
+    return [font_row(row) for row in run("pdffonts", str(path)).splitlines()[2:]]
+
+
+def font_row(row):
+    """A pdffonts row: the name, which may hold spaces ("Times New Roman,Bold"), the type, the encoding, then
+    emb sub uni object generation. The name comes back without its spaces."""
+    name = re.match(r"(.+?)\s+(?:CID |Type |TrueType)", row)
+    return re.sub(r"\s", "", name[1] if name else row.split()[0]), row.split()[-5] == "yes"
 
 
 # --- deck ---------------------------------------------------------------------------------------------------------
@@ -118,11 +127,12 @@ def check_docx(path, team):
     bad_fonts = []
     for name, xml in parts.items():
         for fonts in ElementTree.fromstring(xml).iter(qn("w:rFonts")):
-            if (any(fonts.get(qn(f"w:{slot}")) != "Times New Roman" for slot in ("ascii", "hAnsi", "cs", "eastAsia"))
+            given = [fonts.get(qn(f"w:{slot}")) for slot in ("ascii", "hAnsi", "cs", "eastAsia")]
+            if (any(font not in (None, "Times New Roman") for font in given)
                     or any(key.endswith("Theme") for key in fonts.attrib)):
                 bad_fonts.append(name)
     bad_fonts += [r.text[:30] for p in paragraphs for r in runs[p]
-                  if r._r.rPr is None or r._r.rPr.find(qn("w:rFonts")) is None]
+                  if inherited(r.font, p.style, "font", "name") != "Times New Roman"]   # Word may leave it to the style
     results = [result(not bad_fonts, "summary docx: Times New Roman in every run and font slot",
                       ", ".join(dict.fromkeys(bad_fonts[:4])))]
 
@@ -366,11 +376,18 @@ def slide_9(deck):
     return flat(deck[8]) if len(deck) > 8 else ""
 
 
+SLIDE_CASES = {  # how slide 9 names each case in model.json
+    "base": "Base plan", "effects_75": "Effects 25% weaker", "effects_50": "Effects half",
+    "reorder_average": r"Lost buyers reorder [0-9.]+ a year", "fee_loses_4": "Fee drives off 4%",
+    "cut_loses_10": "Ad cut loses 10%", "no_seller_charge": "No seller charge", "no_fee": "No cash fee",
+    "no_ad_cut": "No ad cut"}
+
+
 def check_cases(deck, model):
     """Slide 9: after each case's loss and deliveries, the right "met" or "missed"."""
     text, mark = slide_9(deck), {True: "met", False: "missed"}
     wrong = [case["label"] for case in model["cases"] if not re.search(
-        rf"(?<![0-9.,]){case['loss']:.2f} {mark[case['meets_loss']]} "
+        rf"{SLIDE_CASES[case['id']]} {case['loss']:.2f} {mark[case['meets_loss']]} "
         rf"{case['delivered']:,} {mark[case['meets_volume']]}\b", text)]
     return [result(not wrong, "deck: slide 9 has the right met or missed beside every case",
                    f"wrong or absent for {', '.join(wrong)}")]
@@ -383,7 +400,7 @@ def limits(model, deck):
     points = f"{model['checks']['points_needed'] * 100:.0f}"
     volume, loss = (f"{model['breaks']['fee_leave'][target]:.1%}" for target in ("volume", "loss"))
     trial = (rf"\bUnder {points} fewer per 100\b" if deck else rf"\bat least {points} fewer failures per 100\b")
-    fee = ((f"the fee limits, {volume} and {loss}", rf"\bAbove {re.escape(volume)}.*\bAbove {re.escape(loss)}") if deck
+    fee = ((f"the fee limits, {volume} and {loss}", rf"\bAbove {re.escape(volume)} deliveries miss.*\bAbove {re.escape(loss)} both targets miss") if deck
            else (f"the fee limit, {volume}", rf"\bno more than {re.escape(volume)}"))
     return [
         (f"the gate's pass line, {GATE_TOP} and {GATE_HOLDS}",
@@ -402,12 +419,18 @@ def check_tests(documents, model):
         text = slide_9(pages) if deck else flat(" ".join(pages))
         results += [result(bool(re.search(words, text)), f"{doc}: {'slide 9 ' if deck else ''}states {name}")
                     for name, words in limits(model, deck)]
+        if deck:
+            volume, loss = (re.escape(f"{model['breaks']['fee_leave'][target]:.1%}") for target in ("volume", "loss"))
+            results.append(result(
+                re.search(rf"over {volume} of cash orders, the board chooses; over {loss}, drop it",
+                          flat(pages[9]) if len(pages) > 9 else ""),
+                "deck: slide 10 gives the fee the same two limits as slide 9"))
     return results
 
 
 def check_folder(submission):
     """Only the four files. The "~$" lock file that Word or Excel keeps beside an open one may stay."""
-    extra = sorted(path.name for path in submission.iterdir() if path.name not in ALLOWED
+    extra = sorted(path.name for path in submission.iterdir() if path.name not in ALLOWED and not SYSTEM_FILE.match(path.name)
                    and not (path.name.startswith("~$") and any(name.endswith(path.name[2:]) for name in ALLOWED)))
     return [result(not extra, "submission folder: only the deck, the summary and the workbook",
                    f"unexpected: {', '.join(extra)}")]
