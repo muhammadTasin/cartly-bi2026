@@ -25,8 +25,8 @@ It is one engine with two uses, never "a list of AI ideas".
 
 **Beside it, one price change.** Cash orders pay a Tk 20 fee on delivery; prepaid orders pay none. It belongs to the
 business model, not to the AI. Say plainly: the fee is pricing, not AI, and without it the plan misses the loss target
-(28.62). Never imply the engine alone reaches the target. Equally true: the fee and an ad cut made without the engine
-also miss (28.48, and only 1.48 million deliveries).
+(28.62). Never imply the engine alone reaches the target. Equally true: the same ad cut and fee without the engine
+also miss, even losing no more buyers than the plan assumes (27.60, and only 1.82 million deliveries).
 
 ## Facts from the case that carry the argument (all recomputed)
 - Delivered +Tk 63, failed -Tk 200. Break-even failure rate = 63/263 = 23.95%. COD fails 24%: Tk -0.12 per order.

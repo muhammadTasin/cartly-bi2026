@@ -22,6 +22,9 @@
     "cod_with_fee_tk": 15.08,
     "break_even_with_fee": 0.2933,
     "fee_share_of_basket": 0.0129,
+    "payment_tk": 20,
+    "cash_payment_tk": 19,
+    "cod_result_at_cash_cost_tk": 0.64,
     "groups": [
       {
         "id": "cod",
@@ -716,8 +719,8 @@
     },
     "chatbot_max_saving": 2.2821,
     "fee_without_engine": {
-      "loss": 28.4782,
-      "delivered": 1479475
+      "loss": 27.5971,
+      "delivered": 1821559
     },
     "bigger_cut_no_fee": {
       "loss": 26.6161,

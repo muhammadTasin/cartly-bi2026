@@ -18,7 +18,9 @@ ROOT = Path(__file__).resolve().parent.parent
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 FONT = "Times New Roman"
 MUST_CONTAIN = ["33.98", "23.95%", "25.69", "1,904,143", "4,143", "26.46", "28.62", "26.04", "3.5", "1.64",
-                "our assumptions", "pricing, not AI"]
+                "our assumptions", "pricing, not AI", "earn almost nothing", "and order again?", "27.60", "1.82 million",
+                "no more than 2.3% of cash orders", "no more than 6.5% of first-time orders",
+                "30% of unreachable, 20% of refused and 40% of fake-order failures"]
 # Numbers that are not in model.json: the case's 14 engineers, and the policy and roadmap choices from the design spec.
 TYPED = {"100", "14", "9", "12", "20%", "40%", "40,000"}
 
@@ -119,12 +121,22 @@ def test_exactly_two_pages_within_the_line_budget(built):
     assert first[-1] not in ("The problem", "The plan", "The cost", "The return")
 
 
+def test_still_two_pages_with_three_lines_less_on_each(tmp_path, model_and_team):
+    """Word may break lines differently from LibreOffice, so the two pages need room to spare."""
+    path = build_summary.write_docx(tmp_path / "short.docx", *model_and_team)
+    short = Document(path)
+    (section,) = short.sections
+    section.bottom_margin += Pt(3 * 27.6)           # three double-spaced lines of 12 pt
+    short.save(path)
+    assert len(PdfReader(build_summary.render_pdf(path)).pages) == 2
+
+
 def test_text_states_the_figures_in_plain_punctuation(doc):
     text = full_text(doc)
     for wanted in MUST_CONTAIN:
         assert wanted in text, wanted
     assert "\u2014" not in text and "\u2013" not in text
-    assert 600 <= len(text.split()) <= 650, len(text.split())
+    assert 600 <= len(text.split()) <= 680, len(text.split())    # the cap guards the two pages
 
 
 def test_no_model_figure_is_typed(model_and_team):

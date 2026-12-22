@@ -68,7 +68,7 @@ Tasks 1, 3, 4 and 5 produce what is scored, so they get reviewers first. **Cut l
     "break_even_failure": 0.2395, "rescued_tk": 263, "stopped_tk": 200, "gap": 7.98, "rescues_needed": 303422, "rescues_needed_share": 0.609,
     "volume_headroom_today": 1760, "marketing_per_order_tk": 58.3, "contribution_per_order_tk": 8.4, "fixed_per_order_tk": 91.7,
     "marketing_per_first_order_tk": 166.7, "repeats_to_pay_back": 9.7, "repeats_per_customer": 1.42,
-    "cod_with_fee_tk": 15.1, "break_even_with_fee": 0.293, "fee_share_of_basket": 0.013,
+    "cod_with_fee_tk": 15.1, "break_even_with_fee": 0.293, "fee_share_of_basket": 0.013, "payment_tk": 20, "cash_payment_tk": 19, "cod_result_at_cash_cost_tk": 0.6,
     "groups": [ {"id": "cod", "label": "Cash on delivery", "cut": "payment", "share": 0.82, "failure": 0.24, "result_tk": -0.12} /* prepaid, dhaka, chattogram, other, first, repeat, all */ ] },
   "targets": { "loss": 26.0, "delivered": 1900000, "budget": 6.0 },
   "inputs": [ {"id": "cod_fee_tk", "label": "Cash fee per delivered COD order", "value": 20, "unit": "Tk", "kind": "assumption"} /* or "case" */ ],
@@ -90,7 +90,7 @@ Tasks 1, 3, 4 and 5 produce what is scored, so they get reviewers first. **Cut l
   "calls": { "trial_value_tk": 10.5, "break_even_points": 0.057, "break_even_risk_1": 0.257, "break_even_risk_1_3": 0.334, "share_of_cod_called": 0.080 },
   "alternatives": { "call_everyone": {"value_tk": 14.0, "cost_tk": 15.0}, "prepaid_only_max_leavers": 0.192,
     "block_top20": {"good_orders_lost": 204672, "delivered": 1697088}, "chatbot_max_saving": 2.28,
-    "fee_without_engine": {"loss": 28.48, "delivered": 1479475}, "bigger_cut_no_fee": {"loss": 26.62, "delivered": 1880672} },
+    "fee_without_engine": {"loss": 27.60, "delivered": 1821559}, "bigger_cut_no_fee": {"loss": 26.62, "delivered": 1880672} },
   "checks": { "no_effect_on_prepaid": {"loss": 25.82, "delivered": 1900995}, "dispatch_share_of_failures": 0.22, "dispatch_points": 0.053, "points_needed": 0.050,
     "extra_delivery_points": 0.030, "switch_pays_points": 0.063 }
 }
@@ -273,7 +273,7 @@ def test_alternatives():
     a = build()["alternatives"]
     assert a["prepaid_only_max_leavers"] == pytest.approx(0.192, abs=0.001) and a["chatbot_max_saving"] == pytest.approx(2.28, abs=0.01)
     assert (a["block_top20"]["good_orders_lost"], a["block_top20"]["delivered"]) == (204_672, 1_697_088)
-    assert a["fee_without_engine"]["loss"] == pytest.approx(28.478, abs=0.002) and a["fee_without_engine"]["delivered"] == pytest.approx(1_479_475, abs=1)
+    assert a["fee_without_engine"]["loss"] == pytest.approx(27.60, abs=0.005) and a["fee_without_engine"]["delivered"] == pytest.approx(1_821_559, abs=1)
     assert a["bigger_cut_no_fee"]["loss"] == pytest.approx(26.616, abs=0.002) and a["bigger_cut_no_fee"]["delivered"] == pytest.approx(1_880_672, abs=1)
 
 def test_committed_json_is_current():
@@ -281,7 +281,7 @@ def test_committed_json_is_current():
 ```
 
 - [ ] **Step 2:** `python3 -m pytest finance -q`. Expected: import error for `finance.model`.
-- [ ] **Step 3:** Implement `finance/model.py`. Break points use bisection on `run`. `reorder_average` uses 1.42 repeat orders. Alternatives: `call_everyone` = 0.24 x 4/18 x 263 against 15; `prepaid_only_max_leavers` = 1 - (1,900,000 - 406,080) / (1,968,000 x 0.94); `block_top20` = last year with the riskiest 20% of COD orders removed, that group holding 40% of COD failures; `chatbot_max_saving` = Tk 12 x delivered; `fee_without_engine` = the fee, plus a 25% ad cut made blind (25% of first-time orders lost, 1.42 repeat orders each), with no failure effects, seller charge or running costs; `bigger_cut_no_fee` = base with a 40% ad cut losing 12% of first-time orders and no fee. In `facts`, `gap` and `rescues_needed` start from the published 33.98, not the unrounded loss: (33.98 - 26) crore / 263 = 303,422. JSON floats rounded to 4 decimals.
+- [ ] **Step 3:** Implement `finance/model.py`. Break points use bisection on `run`. `reorder_average` uses 1.42 repeat orders. Alternatives: `call_everyone` = 0.24 x 4/18 x 263 against 15; `prepaid_only_max_leavers` = 1 - (1,900,000 - 406,080) / (1,968,000 x 0.94); `block_top20` = last year with the riskiest 20% of COD orders removed, that group holding 40% of COD failures; `chatbot_max_saving` = Tk 12 x delivered; `fee_without_engine` = the plan's ad cut and fee with no engine, losing the same buyers the plan assumes (6% of first-time orders, 0.355 repeats each), with no failure effects, seller charge or running costs; `bigger_cut_no_fee` = base with a 40% ad cut losing 12% of first-time orders and no fee. In `facts`, `gap` and `rescues_needed` start from the published 33.98, not the unrounded loss: (33.98 - 26) crore / 263 = 303,422. JSON floats rounded to 4 decimals.
 - [ ] **Step 4:** Write `requirements.txt` (openpyxl, python-docx, numpy, pandas, scikit-learn, pypdf, pillow, pytest) and `team.json`.
 - [ ] **Step 5:** `python3 -m finance.model && python3 -m pytest finance -q`. Expected: all pass, and the printed table matches the spec's.
 - [ ] **Step 6:** Commit `add finance model with pinned cases`.
@@ -405,7 +405,7 @@ def test_committed_json_is_current():
 | Seller checks, and Tk 100 on proven faults | checks and policy | 0.97 | 26.70 |
 
 - Middle, "Why cash should pay its way": a cash order at a 24% failure rate moves from Tk -0.12 to Tk +15.1 (A); it then pays its way up to 29.3% failures, not 23.95%. The fee is 1.3% of what an average order costs the customer (Tk 1,550), is the same whatever the score, is shown before checkout and never added at the door. It also gives a reason to prepay.
-- Right, simpler plans and what happens: *The fee and a blind ad cut, no engine:* loss 28.48, deliveries 1.48 million (A). *Call every COD buyer:* worth Tk 14.0 an order at face value, costs Tk 15 or more. *Prepayment only:* if more than 19% of COD buyers leave, volume misses 1.9 million. *Block the riskiest 20%:* about 205,000 good deliveries lost, volume 1.70 million, and it breaks the fairness rule (A: that group holds 40% of failures). *Bangla support chatbot:* all support on delivered orders costs Tk 2.28 crore, under a third of the gap.
+- Right, simpler plans and what happens: *The same ad cut and fee, no engine:* even losing no more buyers than we assume, loss 27.60 (A), deliveries 1.82 million (A). *Call every COD buyer:* worth Tk 14.0 an order at face value, costs Tk 15 or more. *Prepayment only:* if more than 19% of COD buyers leave, volume misses 1.9 million. *Block the riskiest 20%:* about 205,000 good deliveries lost, volume 1.70 million, and it breaks the fairness rule (A: that group holds 40% of failures). *Bangla support chatbot:* all support on delivered orders costs Tk 2.28 crore, under a third of the gap.
 - Foot: "Commission stays 12%." Source: "Case sections 3 and 4; our calculation."
 
 **Slide 9, topic 6.** "Every target is met by a thin margin, so we test before we spend"
@@ -465,7 +465,7 @@ def test_committed_json_is_current():
 |---|---|---|
 | Title and team line | up to 20 | Names from `team.json` |
 | **The problem** | 130 | 33.98; break-even 23.95%; cash fails 24% and earns nothing; failures alone cannot close the gap; today's 1,760 orders of room |
-| **The plan** | 210 | The engine is the one priority, with two uses. Fairness. The September trial is not proof. Then the fee: pricing, not AI; 28.62 without it; 28.48 and 1.48 million deliveries without the engine |
+| **The plan** | 210 | The engine is the one priority, with two uses. Fairness. The September trial is not proof. Then the fee: pricing, not AI; 28.62 without it; 27.60 and 1.82 million deliveries without the engine |
 | **The cost** | 60 | 3.5 of 6 crore, five gates, 1.64 a year already in the loss |
 | **The return** | 195 | 25.69 and 1,904,143 with 0.31 and 4,143 to spare; 26.46 if a quarter weaker; 26.04 without the seller charge; the entry gate, three tests and their stop rules; the ask of Tk 0.80 crore |
 
@@ -483,7 +483,7 @@ def test_committed_json_is_current():
 >
 > Our one priority is an AI engine that asks one question of every order: will this customer accept the parcel, and come back? Before dispatch it picks the best-value action: ship, a Bangla message, an address check, a call, or a Tk 100 prepayment taken off the bill. Before advertising it shows which spending brings customers who accept and return, so a quarter of the budget can be cut where it matters least. Nobody is permanently blocked, every hold has a way out, and staff can override the engine. The September call trial is not proof, because agents chose whom to call, and even at face value a Tk 15 call returned only Tk 10.5. Cartly's 14 engineers connect the system and three new hires build the models.
 >
-> Beside the engine we propose one price change: cash orders pay a Tk 20 fee, shown before checkout, and prepaid orders pay none. That is 1.3% of what an average order costs the customer. The fee is pricing, not AI, and the plan needs it: without it the loss would be Tk 28.62 crore. The fee is not enough either. With a blind advertising cut and no engine, the loss would be Tk 28.48 crore and deliveries would fall to 1.48 million.
+> Beside the engine we propose one price change: cash orders pay a Tk 20 fee, shown before checkout, and prepaid orders pay none. That is 1.3% of what an average order costs the customer. The fee is pricing, not AI, and the plan needs it: without it the loss would be Tk 28.62 crore. The fee is not enough either. With the same advertising cut but no engine, even losing no more customers than we assume, the loss would be Tk 27.60 crore, with 1.82 million deliveries.
 >
 > **The cost**
 >
