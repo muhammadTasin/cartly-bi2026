@@ -72,8 +72,10 @@ def fit(df: pd.DataFrame) -> Scores:
         },
         "deciles": deciles.reset_index().to_dict("records"),
         "by_region": _by_region(p_fail, tested),
-        "p_unreachable": {"auc": roc_auc_score(tested[tested.failed].reason == "unreachable",
-                                               p_unreachable[tested.failed])},
+        "p_unreachable": {
+            "auc": roc_auc_score(tested[tested.failed].reason == "unreachable", p_unreachable[tested.failed]),
+            "note": "Less well calibrated than p_fail: it is fitted and calibrated on failed orders only.",
+        },
         "p_return": {"auc": roc_auc_score(tested.returned_90d, p_return)},
     }
     return Scores(

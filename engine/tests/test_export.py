@@ -1,12 +1,11 @@
 import json
 from collections import Counter
 
+import pandas as pd
 import pytest
 
 from engine import export
-from engine.config import VALUE_RESCUED_TK, Config
-from engine.policy import choose
-from engine.reasons import codes_for, render
+from engine.config import VALUE_RESCUED_TK
 
 FILES = ("orders", "metrics", "config", "marketing", "policy_cases")
 
@@ -115,8 +114,16 @@ def test_five_campaigns_for_each_of_the_four_kinds(out):
         assert c["spend_tk"] > 0
         assert 0 < c["delivered"] <= c["orders"]
         assert 0 < c["predicted_returning_customers"] < c["orders"]
-    per_returning = [c["spend_tk"] / c["predicted_returning_customers"] for c in campaigns]
-    assert max(per_returning) > 1.5 * min(per_returning)  # there is waste to find
+
+
+def test_campaigns_predicted_to_return_more_do_return_more(out, orders, scores):
+    tested = orders.loc[scores.p_fail.index]
+    actual = tested[tested.is_first].groupby("campaign").returned_90d.mean()
+    predicted = pd.Series({
+        c["campaign_id"]: c["predicted_returning_customers"] / c["orders"] for c in out["marketing"]["campaigns"]
+    })[actual.index]
+    assert len(actual) == 20
+    assert predicted.rank().corr(actual.rank()) >= 0.7
 
 
 def test_metrics_compare_the_model_with_the_baseline(out, scores):
@@ -127,12 +134,7 @@ def test_metrics_compare_the_model_with_the_baseline(out, scores):
     assert {row["region"] for row in metrics["by_region"]} == {"dhaka", "chattogram", "other"}
 
 
-def test_the_committed_files_match_the_current_code():
-    """Fails when config, policy or reasons changed and engine.export was not run again."""
-    assert load(export.OUT, "config") == json.loads(json.dumps(export.build_config()))
-    assert load(export.OUT, "policy_cases") == json.loads(json.dumps(export.build_policy_cases()))
-    cfg = Config({a["id"]: "watch" for a in load(export.OUT, "config")["actions"]})
-    for row in load(export.OUT, "orders")["orders"]:
-        decision = choose(row["p_fail"], row["p_unreachable"], row["is_cod"], cfg)
-        assert (row["recommended"], row["value_tk"]) == (decision.recommended, pytest.approx(decision.value_tk, abs=1e-3))
-        assert row["reasons"] == render(codes_for({**row, "hour": int(row["placed_at"][11:13])}))
+@pytest.mark.parametrize("name", FILES)
+def test_the_committed_file_matches_a_fresh_export(out, name):
+    """Fails when the code or the data changed and engine.export was not run again."""
+    assert load(export.OUT, name) == out[name]

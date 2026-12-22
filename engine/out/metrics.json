@@ -20,7 +20,7 @@
 {"region":"dhaka","predicted":0.1666,"actual":0.1753,"orders":5306},
 {"region":"other","predicted":0.2666,"actual":0.2762,"orders":4588}
 ],
-"p_unreachable":{"auc":0.739},
+"p_unreachable":{"auc":0.739,"note":"Less well calibrated than p_fail: it is fitted and calibrated on failed orders only."},
 "p_return":{"auc":0.6468},
 "max_decile_gap":0.0287
 }

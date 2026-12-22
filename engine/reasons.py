@@ -18,7 +18,7 @@ REASONS: dict[str, tuple[str, str]] = {
         "Earlier orders on this account sent back at the door: {count}",
     ),
     "weak_address": (
-        "ঠিকানায় বাড়ি বা এলাকার তথ্য কম আছে",
+        "ঠিকানায় বাড়ি বা এলাকার তথ্য অসম্পূর্ণ",
         "The address is missing a house or area",
     ),
     "first_order": (
@@ -34,7 +34,7 @@ REASONS: dict[str, tuple[str, str]] = {
         "The order was placed late at night",
     ),
     "high_amount": (
-        "অর্ডারের দাম সাধারণ অর্ডারের চেয়ে অনেক বেশি",
+        "অর্ডারের মোট মূল্য সাধারণ অর্ডারের চেয়ে অনেক বেশি",
         "The order value is well above a typical order",
     ),
     "good_history": (

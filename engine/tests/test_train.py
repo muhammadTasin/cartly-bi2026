@@ -31,6 +31,23 @@ def test_probabilities_are_calibrated(orders, scores):
     assert gaps.max() < 0.03
 
 
+def fifth_gap(p, actual):
+    """Worst gap between the predicted and the observed rate over five equal groups, lowest score first."""
+    fifth = np.ceil(p.rank(method="first") * 5 / len(p))
+    return (p.groupby(fifth).mean() - actual.groupby(fifth).mean()).abs().max()
+
+
+def test_the_other_two_scores_are_roughly_calibrated(orders, scores):
+    # Each tolerance is three standard errors of one fifth's observed rate, counting the noise of the calibration
+    # months as well as the test months. p_unreachable has about 500 failed orders a fifth:
+    # 3 x sqrt(2 x 0.25 x 0.75 / 500) = 0.08. p_return has about 2,300 orders a fifth:
+    # 3 x sqrt(2 x 0.37 x 0.63 / 2300) = 0.04.
+    tested = orders.loc[scores.p_fail.index]
+    failed = tested[tested.failed]
+    assert fifth_gap(scores.p_unreachable[failed.index], failed.reason == "unreachable") < 0.08
+    assert fifth_gap(scores.p_return, tested.returned_90d) < 0.04
+
+
 def test_each_score_ranks_its_own_outcome(orders, scores):
     test = orders.loc[scores.p_fail.index]
     assert roc_auc_score(test.failed, scores.p_fail) > 0.68
