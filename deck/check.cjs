@@ -55,6 +55,7 @@ function assumedFigures(m) {
     base.contribution_with_fee_per_order_tk - base.contribution_per_order_tk,
     base.running_per_order_tk, base.running_per_order_double_tk]) exact(num(v, 1))
   add(`(?<![\\d.,])${Math.round(base.runway_months_after)}(?![\\d.,%])`)
+  add(`(?<![\\d.,])${Math.round(m.cash.late.months)} to ${Math.round(m.cash.even.months)}(?![\\d.,%])`)
 
   const value = (id) => m.inputs.find((x) => x.id === id).value
   const share = (id) => `${Math.round(value(id) * 100)}%`
@@ -75,7 +76,7 @@ function assumedFigures(m) {
  * lib.cjs), or sit in a chart or table marked data-assumed, whose heading carries one tag
  * for all its values. Headlines carry no tag: the same figure is tagged in the body.
  * A figure given by the case, or worked from it alone, that happens to equal one of ours is
- * marked data-case.
+ * marked data-case; one quoted from an outside source, named on the slide, is marked data-outside.
  */
 function inspectTags(figures) {
   const problems = []
@@ -116,7 +117,7 @@ function inspectTags(figures) {
       let inBody = false
       for (const match of text.matchAll(new RegExp(source, 'g'))) {
         const el = owners[match.index]
-        if (el.closest('[data-case]')) continue
+        if (el.closest('[data-case], [data-outside]')) continue
         if (el.closest('.headline')) inHeadline = match[0]
         else if (tagged(el)) inBody = true
         else problems.push(`${slide}: "${match[0]}" rests on an assumption and has no A tag (near "${text.slice(Math.max(0, match.index - 30), match.index + 20)}")`)

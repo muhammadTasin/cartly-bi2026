@@ -3,7 +3,8 @@
     python3 scripts/check_submission.py [--final] [--submission DIR] [--model FILE]
 
 It rebuilds and changes nothing. Each line is PASS, FAIL or OWNER (only a person can do it); it exits 1 on any FAIL.
-Expected figures are read from model.json; only the test design (20%, 40%, 40,000 orders) is stated here.
+Expected figures are read from model.json; only the test design (20%, 40%, 70,000 orders) is stated here, with the
+few percentages quoted from outside sources.
 With --final, a summary PDF that was not exported from Word fails.
 The deck's layout and A tags are checked by deck/check.cjs, not here.
 Needs pdftotext, pdffonts and pdfinfo (poppler) and soffice (LibreOffice).
@@ -31,7 +32,9 @@ DECK, DOCX = "Cartly-Pitch-Deck.pdf", "Cartly-Executive-Summary.docx"
 PDF, XLSX = "Cartly-Executive-Summary.pdf", "Cartly-Financial-Model.xlsx"
 ALLOWED = (DECK, DOCX, PDF, XLSX)                 # nothing else belongs in the submission folder
 # The test design on slide 9 and in the summary. model.json does not hold these.
-GATE_TOP, GATE_HOLDS, TRIAL_ORDERS = "20%", "40%", "40,000"
+GATE_TOP, GATE_HOLDS, TRIAL_ORDERS = "20%", "40%", "70,000"
+# Percentages quoted from outside sources, which model.json does not hold. Each passes only near words naming its source.
+OUTSIDE = {"12.6%": "Indian|GoKwik", "5.1%": "consultancy|ProfitBox360"}
 AUTHOR = "Tasfiq Tasin"
 # Files that Windows, macOS, Word and LibreOffice leave behind on their own.
 SYSTEM_FILE = re.compile(r"(\.DS_Store|Thumbs\.db|desktop\.ini|\.~lock\..*#|~WRL\d+\.tmp)$", re.I)
@@ -91,14 +94,14 @@ def check_deck(pages, sizes, fonts):
     wrong = [f"page {n}" for n, (width, height) in enumerate(sizes, 1) if abs(width / height - 16 / 9) > 0.01]
     foreign = [name for name, embedded in fonts if not (embedded and re.search("Archivo|AnekBangla", name))]
     last = flat(pages[-1]).lower() if pages else ""
-    unsaid = [words for words in ("AI tools", "Claude", "SalesBondhu") if words.lower() not in last]
+    unsaid = [words for words in ("AI tools", "Claude", "ChatGPT", "SalesBondhu") if words.lower() not in last]
     return [
         result(0 < len(sizes) <= 12, "deck: at most 12 pages", f"{len(sizes)} pages"),
         result(bool(sizes) and not wrong, "deck: every page is 16:9", ", ".join(wrong)),
         result(bool(fonts) and not foreign, "deck: only Archivo and Anek Bangla, all embedded",
                ", ".join(foreign) or "no fonts"),
         result(absent is None, "deck: the eight topics in order", f"topics missing or out of order at '{absent}'"),
-        result(not unsaid, "deck: the last page names the AI tools, Claude and SalesBondhu",
+        result(not unsaid, "deck: the last page names the AI tools, Claude, ChatGPT and SalesBondhu",
                f"it never says {' or '.join(unsaid)}"),
     ]
 
@@ -321,9 +324,14 @@ def unknown_figures(model):
         (r"[0-9]{1,3}(?:,[0-9]{3})+(?= (?:deliveries|good orders))", counts),
     ]
 
+    def quoted(text, match):
+        """Whether the number is an outside source's percentage, standing near the words that name the source."""
+        words = OUTSIDE.get(text[match.start():match.end() + 1])
+        return bool(words and re.search(words, text[max(0, match.start() - NEAR):match.end() + NEAR], re.IGNORECASE))
+
     def unknown(text):
-        return list(dict.fromkeys(found for shape, known in shapes
-                                  for found in re.findall(rf"(?<![0-9.,]){shape}", text) if found not in known))
+        return list(dict.fromkeys(m[0] for shape, known in shapes for m in re.finditer(rf"(?<![0-9.,]){shape}", text)
+                                  if m[0] not in known and not quoted(text, m)))
     return unknown
 
 

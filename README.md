@@ -67,7 +67,18 @@ cd web && npm run typecheck && npm run lint && npm test
 
 ## How AI was used
 
-Claude Opus 5.6 helped with strategy options, planning and reviews. Claude Sonnet 5.6 built the model, workbook, demo, and the drafts of the deck and summary. Both ran in Claude Code. AI proposed options, including the cash fee, and drafted the assumptions. The team chose the strategy, read every page and answers for the work.
+Claude Opus 5.6 helped with strategy options, planning, reviews and the search for outside sources. Claude Sonnet 5.6 built the model, workbook, demo, and the drafts of the deck and summary. Both ran in Claude Code. ChatGPT helped with a second plan by Arafat: clarifying the case, exploring the solution, financial scenarios, a testing plan and a first draft. We compared it with our model, with Claude also reviewing it, and kept only its layout ideas, failure table, difficulty box and larger trial groups. AI proposed options, including the cash fee, and drafted the assumptions. The team chose the strategy, read every page and answers for the work.
+
+## Outside sources
+
+- US country commercial guide for Bangladesh, March 2026
+- Digital Commerce Operation Guidelines 2021 (Bangladesh)
+- Personal Data Protection Act 2026 (Bangladesh)
+- GoKwik case studies (an Indian seller of a returns tool; no control groups)
+- Forbes India, October 2025
+- ProfitBox360, September 2026 (its own client data, not independent)
+
+They support the plan and do not replace the case data. All other figures come from the official case, are calculated from it, or are marked as our assumptions.
 
 ## Reused work
 

@@ -2,12 +2,14 @@
 
 For Tasfiq and Arafat. Private: do not submit this.
 
-**The whole plan in one breath:** Cash orders earn almost nothing because one in four comes back. One engine picks the best action before we ship and shows which ads bring customers who return. With a Tk 20 cash fee and seller checks, the loss falls from Tk 33.98 crore to 25.69. The margin is thin, so every step has a test that can stop it.
+**The whole plan in one breath:** Cash orders earn almost nothing because one in four comes back. Before we ship, one engine picks the action worth most after its cost, and it shows which ads bring customers who return. With a Tk 20 cash fee and seller checks, the loss falls from Tk 33.98 crore to 25.69. The margin is thin, so every step has a test that can stop it.
 
 ## The five hardest questions
 
 **1. Where does "22% fewer failures" come from?**
-It is our assumption: we prevent 30% of unreachable failures, 20% of refusals and 40% of fake orders. That is about what September's calls suggest at face value, but we would call only 8% of cash orders. If our actions work 5% less well, we miss the delivery target, so a trial on 40,000 orders comes before rollout.
+It is our assumption: we prevent 30% of unreachable failures, 20% of refusals and 40% of fake orders. That is about what September's calls suggest at face value, but we would call only 8% of cash orders. If our actions work 5% less well, we miss the delivery target, so a trial on 70,000 cash orders comes before rollout: all regions, at random, 20,000 with no action, 20,000 with the engine's choice and 10,000 with each of three fixed actions. Engine against no action reads to about 0.8 points either way (95%, if 24% fail against 19%). We stop if it shows under 5 fewer per 100.
+
+*Follow-up: "Has anyone achieved this?"* GoKwik, an Indian company that sells a returns tool, publishes case studies of fewer returned cash orders: 12.6% (Hopscotch), 15.5% (FanCode) and about 56% (FanCode, during a fake-order surge). This is weak evidence. It comes from the seller of the tool, there were no control groups, and the shops could also refuse cash to risky buyers, which we will not. Outside the surge, both results are below our 22%. Say it supports the idea and does not replace Cartly's own trial.
 
 > **Know this before you go in.** The plan needs at least 5 fewer failures per 100 cash orders. Our own rough estimate (`engine/estimate.py`), with calls held at our planned 8%, depends on how much of the failure sits in the riskiest orders. If the riskiest 20% hold 40%, the first test's pass line, it gives about 3.1 to 4.4 fewer per 100, short of the 5 we need. It reaches 5 only when they hold roughly 44 to 51%. So passing the first test does not show the plan will reach 5; only the trial does. At 4.4 the loss is about Tk 26.1 crore with 1.89 million deliveries, and at 3.1 it is about Tk 26.7 crore with 1.88 million. Both miss. Slide 9 shows this estimate, so expect a question on it. The honest answer: "We do not know yet. It depends on how much of the failure sits in the riskiest orders. If the riskiest 20% hold 40%, our rough estimate is 3.1 to 4.4 fewer per 100, and we need 5. Only the trial can tell, so money is released gate by gate, starting with Tk 0.80 crore." The estimate uses assumed effects and made-up risks, so it is not evidence. Never say the demo proves the effect; its data is made up.
 
@@ -17,13 +19,15 @@ We assume the engine finds the spending that brings the fewest returning custome
 **3. Isn't Tk 20 a big rise on a Tk 50 delivery fee, paid by people who cannot prepay?**
 Yes, it is 40% more on the delivery fee, but only 1.3% of an average bill. It is the same for every cash customer and shown before checkout. We assume 2% of cash orders leave, and deliveries miss the target at 2.3%, so we test it for a month. Above 2.3% the board decides; above 7.7% both targets miss and the fee is dropped. That test can rule out a large loss, but it cannot tell 2.0% from 2.3%.
 
+*Follow-up: "What do others see?"* Forbes India (October 2025) reports that large platforms charge ₹5 to 10 extra for cash on delivery, and that India's government is investigating hidden cash charges. Ours is shown before checkout. ProfitBox360, an Indian consultancy (September 2026), reports that with a cash fee, typically ₹39, checkouts fell 5.1%. That is its own client data, not independent, and it does not prove what our smaller fee will do. If 5% of cash orders left, the loss would be Tk 25.85 crore, still met, but deliveries would be 1.86 million, missed.
+
 **4. Is this AI, or a price rise?**
 Both, and we say so. The engine's two parts bring Tk 5.97 crore of the Tk 9.94 crore gained; the fee brings 3.00 and seller checks 0.97. Without the fee the loss is Tk 28.62 crore. With the fee and the same ad cut but no engine, it is Tk 27.60 crore. Neither reaches the target alone.
 
 *Follow-up: "So the engine adds only Tk 1.91 crore?"* (27.60 minus 25.69.) That gap is after paying Tk 1.64 crore of running costs, and it includes the seller checks; without them it is about Tk 0.90 crore. But it is also a hard comparison, because the Tk 27.60 crore case gives a blind ad cut our 6% loss for free. If a blind cut lost 25% of first-time orders and those buyers reordered like the average, the loss would be Tk 28.48 crore with 1.48 million deliveries.
 
 **5. How much cash is left at month 12?**
-About Tk 16 crore if the loss falls evenly through the year, and less if the savings come late. That is roughly 18 to 20 months of cash in total, against 17 today. The slide's "about 22" applies only if the month-12 loss started today. This plan buys time; it does not make Cartly profitable on its own.
+Tk 16.2 crore if the loss falls evenly through the year, and Tk 10.5 crore if the savings arrive only at month 12, both after the Tk 2.0 crore one-off spend. That is about 17 to 20 months of cash in all, counted from today, against 17 today. So if the savings come late, the plan by itself buys little or no time. The slide's smaller "about 22" applies only if the month-12 loss applied from today. This plan does not make Cartly profitable on its own.
 
 ## Shorter questions
 
@@ -37,7 +41,13 @@ About Tk 16 crore if the loss falls evenly through the year, and less if the sav
 | Could old orders give the model a false head start? | They could. We learn late whether a customer came back, so in a real back-test the return labels must stop about three months before the test period. |
 | What if your actions do nothing for prepaid orders? | If none of our actions before dispatch works on them, the plan still ends at Tk 25.82 crore with 1,900,995 deliveries. |
 | What if a test fails? | The next gate's money is not released, and the board decides which target moves. |
+| What if several things go a little wrong at once? | With effects 25% weaker, the fee driving off 4% and the ad cut losing 10% of first-time orders, the loss is Tk 26.65 crore with 1.82 million deliveries. Both miss. The gates are there to stop the money before that. |
+| Is a prepayment legal? | Yes, as we set it. The Digital Commerce Operation Guidelines 2021 limit advance payment to 10% of the price unless the goods are ready to ship. We ask up to Tk 100, never above 10% of the price, taken off the bill, and it is always a choice. |
+| Is scoring customers legal? | We believe so, if we follow the law. The Personal Data Protection Act 2026, mostly in force, treats mobile numbers as personal data. We tell customers a score is used, ask consent before sharing order data, and a person reviews objections. People may withdraw consent to automated decisions. The budget has a privacy and security review. |
+| Who owns it? | Our proposal: the chief operating officer owns every gate, Finance checks every saving before money is released, and Technology runs the system. |
+| Why not Arafat's first plan? | Its loss target needs about half of all cash failures prevented. Ours needs 22%, and even that is a stretch. |
 | Did AI write this? | AI proposed options and drafted the work. You chose the strategy. Slide 12 says exactly how. |
+| Did you use other AI tools? | Yes, ChatGPT, for a second plan by Arafat. We compared it with our model and kept only its layout ideas, failure table, difficulty box and larger trial groups. Claude also reviewed it. |
 
 ## If you show the demo
 
@@ -49,6 +59,6 @@ About Tk 16 crore if the loss falls evenly through the year, and less if the sav
 
 ## Before the finale
 
-- Each of you explains slides 7 and 9 to the other without reading them.
+- Each of you explains slides 4, 7 and 9 to the other without reading them.
 - Practise saying "that is our assumption, and here is how we test it". You will need it most.
 - Practise with a timer. The case does not say how long you will have, so ask the organisers.

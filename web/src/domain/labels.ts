@@ -8,7 +8,7 @@ export function actionName(action: Action, t: T): string {
     message: t('Message', 'মেসেজে নিশ্চিত করুন'),
     address: t('Address check', 'ঠিকানা যাচাই'),
     call: t('Call', 'ফোন করুন'),
-    prepay: t('Prepayment', '৳১০০ অগ্রিম'),
+    prepay: t('Prepayment', 'অগ্রিম পেমেন্ট'),
   }[action]
 }
 

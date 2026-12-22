@@ -19,7 +19,7 @@ function about(id: ActionId, t: T): string {
       'কাছের চেনা জায়গা বা ম্যাপে অবস্থান চাওয়া হয়। ক্রেতাকে খুঁজে না পাওয়ার ঝুঁকিতেই এটি কাজে লাগে।',
     ),
     call: t('An agent confirms the order by phone.', 'একজন কর্মী ফোনে অর্ডার নিশ্চিত করেন।'),
-    prepay: t('Ask for Tk 100 ahead by bKash or Nagad, on very risky orders only.', 'শুধু খুব ঝুঁকির অর্ডারে bKash বা Nagad-এ ৳১০০ অগ্রিম চাওয়া হয়।'),
+    prepay: t('Ask for up to Tk 100, never above 10% of the price, ahead by bKash or Nagad, on very risky orders only.', 'শুধু খুব ঝুঁকির অর্ডারে bKash বা Nagad-এ সর্বোচ্চ ৳১০০ অগ্রিম চাওয়া হয়, যা কখনো দামের ১০%-এর বেশি নয়।'),
   }[id]
 }
 
