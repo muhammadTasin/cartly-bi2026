@@ -425,31 +425,35 @@ def git(repo, *args, name="Tasfiq Tasin"):
 
 @pytest.fixture
 def repo(tmp_path):
+    """A repository like this one: the client names (made up here) are listed in a file git does not track."""
     git(tmp_path, "init")
-    (tmp_path / "ok.txt").write_text("An aquarium for the elitist.\n")
-    (tmp_path / "docs" / "superpowers").mkdir(parents=True)
-    (tmp_path / "docs" / "superpowers" / "plan.md").write_text("Never copy " + "Aq" + "ua.\n")
+    (tmp_path / ".gitignore").write_text("client-names.txt\n")
+    (tmp_path / "client-names.txt").write_text("Acme\nGlobex\n")
+    (tmp_path / "ok.txt").write_text("An acmeist at a globextrotting fair.\n")
     git(tmp_path, "add", ".")
     git(tmp_path, "commit", "-m", "first")
     return tmp_path
 
 
 def test_a_clean_repo_passes(repo):
-    assert fails(check.check_names(repo, []) + check.check_commits(repo)) == []
+    results = check.check_names(repo, []) + check.check_commits(repo)
+    assert [status for status, _ in results] == ["PASS", "PASS"]
 
 
-def test_a_client_name_in_a_tracked_file_fails(repo):
-    (repo / "a.ts").write_text("const client = '" + "Eli" + "te'\n")
-    git(repo, "add", "a.ts")
+@pytest.mark.parametrize("name", ["a.ts", "docs/superpowers/plan.md", "scripts/check_submission.py"])
+def test_a_client_name_in_any_tracked_file_fails(repo, name):
+    (repo / name).parent.mkdir(parents=True, exist_ok=True)
+    (repo / name).write_text("const client = 'GLOBEX'\n")
+    git(repo, "add", name)
     (found,) = fails(check.check_names(repo, []))
-    assert "a.ts" in found and "plan.md" not in found
+    assert name in found and "client-names.txt" not in found
 
 
 def test_a_client_name_split_across_runs_in_an_untracked_submission_file_fails(repo):
     doc = Document()
     paragraph = doc.add_paragraph()
-    paragraph.add_run("Built for Aq")
-    paragraph.add_run("ua last year")
+    paragraph.add_run("Built for Ac")
+    paragraph.add_run("me last year")
     doc.save(repo / "s.docx")
     (found,) = fails(check.check_names(repo, [repo / "s.docx"]))
     assert "s.docx" in found
@@ -458,6 +462,23 @@ def test_a_client_name_split_across_runs_in_an_untracked_submission_file_fails(r
 def test_the_lock_file_word_leaves_beside_an_open_docx_is_not_a_failure(repo):
     (repo / "~$s.docx").write_bytes(b"\x0cA Person")
     assert fails(check.check_names(repo, [repo / "~$s.docx"])) == []
+
+
+@pytest.mark.parametrize("listed, why", [(None, "no client-names.txt"), (b"\r\n  \n", "client-names.txt is empty")])
+def test_without_names_to_look_for_the_owner_is_told_they_were_not_checked(repo, listed, why):
+    (repo / "client-names.txt").unlink() if listed is None else (repo / "client-names.txt").write_bytes(listed)
+    assert check.check_names(repo, []) == [("OWNER", f"client names not checked: {why}")]
+
+
+def test_a_list_saved_on_windows_is_read(repo):
+    (repo / "client-names.txt").write_bytes(b"\xef\xbb\xbfAcme\r\n\r\nGlobex \r\n")
+    (repo / "a.ts").write_text("Acme and Globex\n")
+    git(repo, "add", "a.ts")
+    assert len(fails(check.check_names(repo, []))) == 1
+
+
+def test_git_is_told_to_leave_the_list_alone():
+    subprocess.run(["git", "-C", str(ROOT), "check-ignore", "-q", "client-names.txt"], check=True)
 
 
 def test_a_sentence_that_mentions_generated_with_is_not_an_attribution_line(repo):
