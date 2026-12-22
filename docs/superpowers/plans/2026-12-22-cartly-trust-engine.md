@@ -578,7 +578,7 @@ Rewrite `Shell.tsx` and `nav.ts` in about 100 lines from the originals' structur
 3. `PolicyPage`: off / watch / auto per action; cost, effect and prepayment floor as sliders with number fields; live counts and value per 1,000 orders on the sample. Note: "This sample does not reproduce the financial model."
 4. `MarketingPage`: campaigns ranked by predicted returning customers per Tk, a control for the share cut (starts at 25%), and the first-time orders lost with it.
 
-**Copy.** Banner: "Synthetic data: no real customers or orders" / "কৃত্রিম ডেটা: কোনো আসল গ্রাহক বা অর্ডার নেই". Ship "পাঠিয়ে দিন", Message "মেসেজে নিশ্চিত করুন", Address check "ঠিকানা যাচাই", Call "ফোন করুন", Prepayment "৳১০০ অগ্রিম", Off "বন্ধ", Watch "শুধু দেখবে", Auto "নিজে করবে".
+**Copy.** Banner: "Synthetic data: no real customers or orders" / "কৃত্রিম ডেটা: কোনো আসল ক্রেতা বা অর্ডার নেই". Ship "পাঠিয়ে দিন", Message "মেসেজে নিশ্চিত করুন", Address check "ঠিকানা যাচাই", Call "ফোন করুন", Prepayment "৳১০০ অগ্রিম", Off "বন্ধ", Watch "শুধু পরামর্শ", Auto "নিজে করবে".
 
 - [ ] **Step 1: Write the failing tests** (Vitest): Overview shows a stress case as missed in words, and labels the fee step as pricing; `policy.test.ts` runs all of `policy_cases.json`, matching action and value within 0.01; all actions off gives Ship; moving Call from watch to auto on `PolicyPage` changes the executed count; opening a prepaid order shows Ship with a reason; an override without a reason is refused and with one appears in the log; the banner is on all four routes in both languages; a failed data load shows an error with Retry.
 - [ ] **Step 2:** Run, see them fail. **Step 3:** Copy, strip, then write the new files.

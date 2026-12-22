@@ -27,13 +27,15 @@ export interface DataTableProps<Row> {
   onRowClick?: (row: Row) => void
   initialSorting?: SortingState
   pageSize?: number
+  /** The table goes back to its first page when this changes, e.g. with a filter. */
+  pageKey?: string
   empty?: ReactNode
   /** Names the table for screen readers. */
   label: string
 }
 
 /** Paginated, sortable table. Numbers right-aligned via column meta. */
-export function DataTable<Row>({ data, columns, getRowId, onRowClick, initialSorting = [], pageSize = 25, empty, label }: DataTableProps<Row>) {
+export function DataTable<Row>({ data, columns, getRowId, onRowClick, initialSorting = [], pageSize = 25, pageKey, empty, label }: DataTableProps<Row>) {
   const { t, lang } = useLang()
   const [sorting, setSorting] = useState<SortingState>(initialSorting)
 
@@ -49,6 +51,10 @@ export function DataTable<Row>({ data, columns, getRowId, onRowClick, initialSor
     initialState: { pagination: { pageSize } },
     autoResetPageIndex: false,
   })
+
+  useEffect(() => {
+    table.setPageIndex(0)
+  }, [pageKey, table])
 
   // Refreshes keep the page (autoResetPageIndex is off), but a filter that
   // leaves fewer pages must not strand the table on an empty page.

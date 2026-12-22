@@ -13,7 +13,7 @@ export function actionName(action: Action, t: T): string {
 }
 
 export function modeName(mode: Mode, t: T): string {
-  return { off: t('Off', 'বন্ধ'), watch: t('Watch', 'শুধু দেখবে'), auto: t('Auto', 'নিজে করবে') }[mode]
+  return { off: t('Off', 'বন্ধ'), watch: t('Watch', 'শুধু পরামর্শ'), auto: t('Auto', 'নিজে করবে') }[mode]
 }
 
 export function regionName(region: Region, t: T): string {

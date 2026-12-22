@@ -27,7 +27,8 @@ function campaignName(row: CampaignPlan, t: T, lang: 'en' | 'bn'): string {
 export function MarketingPage() {
   const { model, campaigns } = useAppData()
   const { t, lang } = useLang()
-  const [percent, setPercent] = useState(() => modelInput(model, 'marketing_cut') * 100)
+  const assumed = modelInput(model, 'marketing_cut') * 100
+  const [percent, setPercent] = useState(assumed)
 
   const plan = planCut(campaigns, percent / 100)
   const whole = (value: number) => formatNumber(value, lang, { maximumFractionDigits: 0 })
@@ -71,14 +72,14 @@ export function MarketingPage() {
     },
     {
       id: 'returning',
-      header: t('Will return (predicted)', 'ফিরবেন (অনুমান)'),
+      header: t('Will return (predicted)', 'ফিরবেন (পূর্বাভাস)'),
       enableSorting: false,
       cell: ({ row }) => whole(row.original.predicted_returning_customers),
       meta: { align: 'right', className: 'hidden sm:table-cell' },
     },
     {
       id: 'perTk',
-      header: t('Returning per Tk 10,000', 'প্রতি ৳১০,০০০-এ ফিরবেন'),
+      header: t('Returning per Tk\u00a010,000', 'প্রতি ১০ হাজার টাকায় ফিরবেন'),
       enableSorting: false,
       cell: ({ row }) => formatFixed(row.original.perTk * 10_000, lang, 1),
       meta: { align: 'right' },
@@ -104,7 +105,7 @@ export function MarketingPage() {
   return (
     <>
       <PageHeader
-        title={t('Cut the ads whose customers do not come back', 'যে বিজ্ঞাপনের ক্রেতা আর ফেরেন না, সেগুলো কমান')}
+        title={t('Cut the ads whose customers do not come back', 'যেসব বিজ্ঞাপনের ক্রেতা আর ফেরেন না, সেগুলো কমান')}
         description={t(
           `${whole(campaigns.length)} made-up campaigns, best first. The worst are cut first.`,
           `${whole(campaigns.length)}টি কাল্পনিক ক্যাম্পেইন, সেরাটি আগে। সবচেয়ে দুর্বলগুলো আগে বাদ যায়।`,
@@ -114,7 +115,7 @@ export function MarketingPage() {
       <div className="mb-3 max-w-xl">
         <SliderField
           label={t('Share of spend to cut (%)', 'খরচের যত অংশ কমাবেন (%)')}
-          tag={<SourceTag kind="assumption" />}
+          tag={<SourceTag kind="assumption" changed={percent !== assumed} />}
           value={percent}
           max={100}
           step={1}
@@ -129,7 +130,7 @@ export function MarketingPage() {
           sub={t(`${share(plan.spendCut, plan.spend)} of campaign spend`, `ক্যাম্পেইন খরচের ${share(plan.spendCut, plan.spend)}`)}
         />
         <Kpi
-          label={t('Returning customers lost, predicted', 'ফিরে আসা ক্রেতা যত হারাবে (অনুমান)')}
+          label={t('Returning customers lost, predicted', 'ফিরে আসা ক্রেতা যত হারাবে (পূর্বাভাস)')}
           value={whole(plan.returningLost)}
           sub={t(`${share(plan.returningLost, plan.returning)} of returning customers`, `ফিরে আসা ক্রেতার ${share(plan.returningLost, plan.returning)}`)}
         />
@@ -143,7 +144,7 @@ export function MarketingPage() {
       <p className="mt-2 max-w-3xl text-sm text-fg-muted">
         {t(
           `“At most” counts every first order the cut campaigns brought, as if none of those people would come without the ad. The financial model assumes ${assumedLost} of all first orders are lost. Only a test with ads held back can tell.`,
-          `“সর্বোচ্চ” মানে ধরে নেওয়া, বিজ্ঞাপন ছাড়া এই ক্রেতাদের কেউ আসতেন না। আর্থিক মডেলে ধরা হয়েছে, সব প্রথম অর্ডারের ${assumedLost} হারাবে। বিজ্ঞাপন বন্ধ রেখে পরীক্ষা করলেই আসল হার জানা যাবে।`,
+          `“সর্বোচ্চ” সংখ্যায় বাদ পড়া ক্যাম্পেইনের সব প্রথম অর্ডার ধরা হয়েছে, যেন বিজ্ঞাপন ছাড়া এই ক্রেতাদের কেউই আসতেন না। আর্থিক মডেলে ধরা হয়েছে, সব প্রথম অর্ডারের ${assumedLost} হারাবে। আসল হার জানার একমাত্র উপায় বিজ্ঞাপন বন্ধ রেখে পরীক্ষা করা।`,
         )}
       </p>
 

@@ -6,6 +6,7 @@ import { Drawer } from '@/components/ui/drawer'
 import { useAppData } from '@/data/useData'
 import { actionName, modeName, regionName } from '@/domain/labels'
 import type { OrderRow } from '@/domain/orders'
+import { actionValue } from '@/domain/policy'
 import type { T } from '@/domain/status'
 import { ACTION_IDS, modelInput, type Action, type ActionId } from '@/domain/types'
 import { useLang } from '@/i18n/lang'
@@ -24,10 +25,10 @@ function categoryName(category: string, t: T): string {
 
 /** What this means for the parcel, in one line. */
 function effectLine(row: OrderRow, mode: string | undefined, t: T): string {
-  if (row.override) return t('Set by staff for this order.', 'এই অর্ডারে কর্মী ঠিক করে দিয়েছেন।')
+  if (row.override) return t('Set by staff for this order.', 'এই অর্ডারের পদক্ষেপ কর্মী ঠিক করেছেন।')
   if (row.action === 'ship') return t('It ships as normal.', 'স্বাভাবিকভাবে পাঠানো হবে।')
   if (mode === 'auto') return t('The engine does this on its own.', 'ইঞ্জিন নিজেই এটি করবে।')
-  return t('Suggested only: the order ships unless staff act.', 'শুধু পরামর্শ: কর্মী কিছু না করলে অর্ডারটি স্বাভাবিকভাবেই যাবে।')
+  return t('Suggested only: the order ships unless staff act.', 'কর্মী কিছু না করলে অর্ডারটি স্বাভাবিকভাবেই যাবে।')
 }
 
 export function OrderDrawer({ row, onClose }: { row: OrderRow | undefined; onClose: () => void }) {
@@ -59,6 +60,22 @@ function Details({ row, lang }: { row: OrderRow; lang: 'en' | 'bn' }) {
 
   const gain = (worth: number) => formatTaka(worth, lang, { minimumFractionDigits: 2 })
 
+  /** Why the order ships. An action that is off or not yet allowed was not judged, so say so. */
+  const nothingWorthIt = () => {
+    const off = ACTION_IDS.some((id) => config.modes[id] === 'off')
+    const held = ACTION_IDS.some(
+      (id) => config.modes[id] !== 'off' && order.p_fail < config.actions[id].min_risk && actionValue(id, order, config) > 0,
+    )
+    if (off && held)
+      return t(
+        'No action that is turned on and allowed at this risk is worth its cost.',
+        'চালু থাকা যেসব পদক্ষেপ এই ঝুঁকিতে নেওয়া যায়, সেগুলোর কোনোটিতেই খরচ পোষায় না।',
+      )
+    if (off) return t('No action that is turned on is worth its cost at this risk.', 'চালু থাকা কোনো পদক্ষেপেই এই ঝুঁকিতে খরচ পোষায় না।')
+    if (held) return t('No action allowed at this risk is worth its cost.', 'এই ঝুঁকিতে যেসব পদক্ষেপ নেওয়া যায়, সেগুলোর কোনোটিতেই খরচ পোষায় না।')
+    return t('No action is worth its cost at this risk.', 'এই ঝুঁকিতে কোনো পদক্ষেপেই খরচ পোষায় না।')
+  }
+
   const why = override
     ? t(`Reason given: ${override.reason}`, `কারণ: ${override.reason}`)
     : !order.is_cod
@@ -66,7 +83,7 @@ function Details({ row, lang }: { row: OrderRow; lang: 'en' | 'bn' }) {
       : allOff
         ? t('Every action is turned off, so the order ships.', 'সব পদক্ষেপ বন্ধ, তাই অর্ডারটি পাঠানো হবে।')
         : action === 'ship'
-          ? t('No action is worth its cost at this risk.', 'এই ঝুঁকিতে কোনো পদক্ষেপই তার খরচ পোষায় না।')
+          ? nothingWorthIt()
           : t(`Highest expected gain after its cost: ${gain(value)}.`, `খরচ বাদ দিয়ে প্রত্যাশিত লাভ সবচেয়ে বেশি: ${gain(value)}।`)
 
   /** The value of one action, or why it was not weighed. */
@@ -76,7 +93,7 @@ function Details({ row, lang }: { row: OrderRow; lang: 'en' | 'bn' }) {
     if (!order.is_cod) return t('Not checked: already paid', 'যাচাই হয় না: টাকা দেওয়া')
     const rule = config.actions[id as ActionId]
     if (config.modes[id as ActionId] === 'off') return t('Turned off', 'বন্ধ আছে')
-    return t(`Only from ${formatPercent(rule.min_risk, lang)} risk`, `ঝুঁকি ${formatPercent(rule.min_risk, lang)} হলে তবেই`)
+    return t(`Only from ${formatPercent(rule.min_risk, lang)} risk`, `ঝুঁকি ${formatPercent(rule.min_risk, lang)} বা বেশি হলে তবেই`)
   }
 
   return (
@@ -84,7 +101,7 @@ function Details({ row, lang }: { row: OrderRow; lang: 'en' | 'bn' }) {
       <dl className="grid grid-cols-2 border-l border-t border-line sm:grid-cols-3">
         <Fact label={t('Area', 'এলাকা')}>{regionName(order.region, t)}</Fact>
         <Fact label={t('Amount', 'টাকার পরিমাণ')}>{formatTaka(order.amount_tk, lang)}</Fact>
-        <Fact label={t('Chance it fails', 'ফেরত আসার ঝুঁকি')}>{formatPercent(order.p_fail, lang, { minimumFractionDigits: 1 })}</Fact>
+        <Fact label={t('Chance it fails', 'ব্যর্থ হওয়ার ঝুঁকি')}>{formatPercent(order.p_fail, lang, { minimumFractionDigits: 1 })}</Fact>
         <Fact label={t('Earlier orders', 'আগের অর্ডার')}>{formatNumber(order.past_orders, lang)}</Fact>
         <Fact label={t('Sent back before', 'আগে ফেরত গেছে')}>{formatNumber(order.past_refusals, lang)}</Fact>
         <Fact label={t('Category', 'পণ্যের ধরন')}>{categoryName(order.category, t)}</Fact>
@@ -106,7 +123,7 @@ function Details({ row, lang }: { row: OrderRow; lang: 'en' | 'bn' }) {
           <p className="mt-1 text-sm">
             {t(
               'The order is held, not blocked. The customer can confirm, pay Tk 100 ahead (taken off the bill) or talk to a person.',
-              'অর্ডারটি আটকে রাখা হয়, ব্লক করা হয় না। ক্রেতা অর্ডার নিশ্চিত করতে পারেন, ৳১০০ অগ্রিম দিতে পারেন (বিল থেকে কাটা হবে) বা একজন কর্মীর সঙ্গে কথা বলতে পারেন।',
+              'অর্ডারটি হোল্ডে রাখা হয়, ব্লক করা হয় না। ক্রেতা অর্ডার নিশ্চিত করতে পারেন, ৳১০০ অগ্রিম দিতে পারেন (বিল থেকে বাদ যাবে) বা একজন কর্মীর সঙ্গে কথা বলতে পারেন।',
             )}
           </p>
         ) : null}
@@ -137,7 +154,7 @@ function Details({ row, lang }: { row: OrderRow; lang: 'en' | 'bn' }) {
         <p className="mt-2 text-xs text-fg-muted">
           {t(
             `Two standard messages go to every order. The Tk ${formatFixed(fee, lang, 0)} cash fee is the same for every cash customer and plays no part in this decision.`,
-            `প্রতিটি অর্ডারে দুটি সাধারণ মেসেজ যায়। ${formatTaka(fee, lang)} ক্যাশ ফি সব ক্যাশ ক্রেতার জন্য একই, এই সিদ্ধান্তে এর কোনো ভূমিকা নেই।`,
+            `প্রতিটি অর্ডারে দুটি সাধারণ মেসেজ যায়। ক্যাশ অন ডেলিভারির ${formatTaka(fee, lang)} ফি সব ক্রেতার জন্য একই, এই সিদ্ধান্তে এর কোনো ভূমিকা নেই।`,
           )}
         </p>
       </section>

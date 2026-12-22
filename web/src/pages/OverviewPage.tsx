@@ -9,14 +9,14 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { LeverTag, useStepNames, Waterfall } from '@/components/Waterfall'
 import { useAppData } from '@/data/useData'
 import { caseName, outcome } from '@/domain/outcome'
-import { modelInput, type BridgeStep } from '@/domain/types'
+import type { BridgeStep } from '@/domain/types'
 import { useLang } from '@/i18n/lang'
 import { formatCrore, formatFixed, formatNumber } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
-function BridgeTable({ steps, fee, labelledBy }: { steps: BridgeStep[]; fee: number; labelledBy: string }) {
+function BridgeTable({ steps, labelledBy }: { steps: BridgeStep[]; labelledBy: string }) {
   const { t, lang } = useLang()
-  const names = useStepNames(fee)
+  const names = useStepNames()
   let total = 0
   const rows = steps.map((step) => {
     total = step.kind === 'level' ? step.value : total + step.value
@@ -36,7 +36,7 @@ function BridgeTable({ steps, fee, labelledBy }: { steps: BridgeStep[]; fee: num
               {t('Change', 'পরিবর্তন')}
             </th>
             <th scope="col" className={cn(head, 'hidden sm:table-cell')}>
-              {t('Running total', 'তখন লোকসান')}
+              {t('Running total', 'ধাপের পরে লোকসান')}
             </th>
             <th scope="col" className={head}>
               {t('Loss without it', 'এটি ছাড়া লোকসান')}
@@ -53,7 +53,13 @@ function BridgeTable({ steps, fee, labelledBy }: { steps: BridgeStep[]; fee: num
                 </th>
                 <td className={cell}>{step.kind === 'level' ? t('total', 'মোট') : names.signed(step)}</td>
                 <td className={cn(cell, 'hidden sm:table-cell')}>{formatFixed(total, lang)}</td>
-                <td className={cell}>{typeof step.loss_without === 'number' ? formatFixed(step.loss_without, lang) : t('not a step', 'ধাপ নয়')}</td>
+                <td className={cell}>
+                  {typeof step.loss_without === 'number'
+                    ? formatFixed(step.loss_without, lang)
+                    : step.kind === 'step'
+                      ? t('not worked out', 'হিসাব করা হয়নি')
+                      : t('not a step', 'ধাপ নয়')}
+                </td>
               </tr>
             )
           })}
@@ -76,7 +82,6 @@ export function OverviewPage() {
 
   const chosen = model.cases.find((c) => c.id === caseId) ?? model.cases[0]!
   const result = outcome(chosen, model, t, lang)
-  const fee = modelInput(model, 'cod_fee_tk')
   const choose = (id: string) => {
     setCaseId(id)
     setPicked(true)
@@ -150,7 +155,7 @@ export function OverviewPage() {
       <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-fg-muted">
         {t(
           'These figures come from our finance model, not from the sample orders. The effects, the fee and the ad cut are assumed.',
-          'এই সংখ্যাগুলো আমাদের আর্থিক মডেলের, নমুনা অর্ডারের নয়। পদক্ষেপের ফল, ফি ও বিজ্ঞাপন কমানো ধরে নেওয়া হিসাব।',
+          'এই সংখ্যাগুলো আমাদের আর্থিক মডেলের, নমুনা অর্ডারের নয়। পদক্ষেপের ফল, ফি ও বিজ্ঞাপন কমানোর হার আমাদের ধরে নেওয়া।',
         )}
         <SourceTag kind="assumption" />
       </p>
@@ -170,9 +175,9 @@ export function OverviewPage() {
           }
         >
           {asTable ? (
-            <BridgeTable steps={model.bridge} fee={fee} labelledBy={chartName} />
+            <BridgeTable steps={model.bridge} labelledBy={chartName} />
           ) : (
-            <Waterfall steps={model.bridge} fee={fee} target={model.targets.loss} labelledBy={chartName} />
+            <Waterfall steps={model.bridge} target={model.targets.loss} labelledBy={chartName} />
           )}
         </Panel>
 
@@ -206,10 +211,10 @@ export function OverviewPage() {
                       {met
                         ? t('Both met', 'দুটিই পূরণ')
                         : c.meets_loss
-                          ? t('Deliveries missed', 'ডেলিভারিতে পূরণ হয়নি')
+                          ? t('Deliveries missed', 'ডেলিভারির লক্ষ্য পূরণ হয়নি')
                           : c.meets_volume
-                            ? t('Loss missed', 'লোকসানে পূরণ হয়নি')
-                            : t('Both missed', 'দুটিই পূরণ হয়নি')}
+                            ? t('Loss missed', 'লোকসানের লক্ষ্য পূরণ হয়নি')
+                            : t('Both missed', 'কোনোটিই পূরণ হয়নি')}
                     </span>
                   </button>
                 </li>

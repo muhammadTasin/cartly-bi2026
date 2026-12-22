@@ -21,7 +21,7 @@ function Brand({ className }: { className?: string }) {
   return (
     <p className={cn('leading-tight', className)}>
       <span className="block font-display text-xl font-bold">Cartly</span>
-      <span className="block text-xs opacity-80">{t('Order trust engine', 'অর্ডার ঝুঁকি ইঞ্জিন')}</span>
+      <span className="block text-xs opacity-80">{t('Order trust engine', 'অর্ডার ট্রাস্ট ইঞ্জিন')}</span>
     </p>
   )
 }
@@ -32,7 +32,7 @@ function Status({ failed, onRetry }: { failed?: boolean; onRetry: () => void }) 
     return (
       <div role="alert" className="mx-auto mt-8 max-w-md rounded-panel border border-line bg-surface p-6 text-center">
         <p className="text-lg font-semibold">{t('The demo data did not load.', 'ডেমোর ডেটা লোড হয়নি।')}</p>
-        <p className="mt-2 text-sm text-fg-muted">{t('Check the connection to this page, then try again.', 'পাতার সংযোগ ঠিক আছে কি না দেখে আবার চেষ্টা করুন।')}</p>
+        <p className="mt-2 text-sm text-fg-muted">{t('Check the connection to this page, then try again.', 'ইন্টারনেট সংযোগ ঠিক আছে কি না দেখে আবার চেষ্টা করুন।')}</p>
         <Button variant="primary" className="mt-4" onClick={onRetry}>
           <RotateCcw aria-hidden /> {t('Retry', 'আবার চেষ্টা করুন')}
         </Button>
@@ -103,11 +103,11 @@ export function Shell() {
       <main id="main" ref={main} tabIndex={-1} className="mx-auto w-full max-w-6xl px-4 pb-24 pt-4 focus:outline-none md:px-6 md:pb-8">
         {data ? (
           <DataContext.Provider value={data}>
-            <PolicyProvider file={data.config}>
-              <ErrorBoundary resetKey={pathname}>
+            <ErrorBoundary resetKey={pathname}>
+              <PolicyProvider file={data.config}>
                 <Outlet />
-              </ErrorBoundary>
-            </PolicyProvider>
+              </PolicyProvider>
+            </ErrorBoundary>
           </DataContext.Provider>
         ) : (
           <Status failed={failed} onRetry={retry} />
