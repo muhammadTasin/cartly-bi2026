@@ -4,7 +4,7 @@ const { NB, A, TAG, num, count, pct, table, pick, input, claim } = require('../l
 // What happens in each gate, and what must be true to go on. Dates and owners are our assumptions.
 const gates = (needed, feeLimit) => ({
   g0: ['Clean the data; test the engine on past orders. Watch only.', 'privacy review signed, engine ranks risk.'],
-  g1: ['After Eid-ul-Fitr (about 10 March): randomised action trial and fee test; ads held back in test districts.',
+  g1: ['After Eid-ul-Fitr (about 10 March): random action and fee trials; ads held back in test districts. Trials pause for Pohela Boishakh.',
     `at least ${needed} fewer failures per 100; the fee loses at most ${feeLimit} of cash orders.`],
   g2: ['After Eid-ul-Adha (about 17 May): Dhaka and Chattogram on auto, fee live.', 'live results match the trial.'],
   g3: ['All districts; the ad cut widens only where the six-week test passes.', 'the ad test holds.'],
@@ -31,7 +31,7 @@ module.exports = (m) => {
     topic: 7,
     className: 's10',
     headline: 'Money is released at five gates, and a failed test stops the next one',
-    source: `Gate amounts, dates, owners and roles are our assumptions. Eid dates depend on the moon. ${TAG} = our assumption.`,
+    source: `Gate amounts, dates, owners and roles are our assumptions. Eid dates depend on the moon. Trials pause for the two weeks around 14 April. ${TAG} = our assumption.`,
     body: `
 <div class="s10-gates" data-assumed>
   <h3>Released at each gate, Tk crore, from January 2027${TAG}</h3>

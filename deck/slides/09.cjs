@@ -94,7 +94,7 @@ module.exports = (m) => {
           `Under ${num(checks.points_needed * 100, 0)} fewer per 100 with the engine: no more money or ad cuts until the board decides which target moves.`)}
         ${assumption(2,
           `The fee (pricing, not AI) drives off at most ${A(share('fee_leave'))} of cash orders.`,
-          `A random half of shoppers see it for a month. Our ${pct(breaks.fee_leave.volume, 1)} limit is tighter than one consultancy's
+          `A random half of shoppers see it for a month outside the festival peaks. Our ${pct(breaks.fee_leave.volume, 1)} limit is tighter than one consultancy's
             <span data-outside>${pct(CONSULTANCY_DROP, 1)}</span> for a larger fee. It cannot tell ${A(share('fee_leave', 1))} from ${pct(breaks.fee_leave.volume, 1)}.`,
           `Above ${pct(breaks.fee_leave.volume, 1)} deliveries miss and the board chooses. Above ${pct(breaks.fee_leave.loss, 1)} both targets miss: drop the fee.`)}
         ${assumption(3,

@@ -30,7 +30,7 @@ module.exports = (m, team) => {
     ${field(`Deliveries, at least<br>${millions}`, count(base.delivered))}
     ${field(`Budget, at most<br>${crore(targets.budget)}`, crore(budget.ask))}
   </div>
-  <p class="note">All three are met, with only ${crore(headroom.loss)} and ${count(headroom.delivered)} deliveries to spare.<br>
+  <p class="note">On our assumptions all are met, with only ${crore(headroom.loss)} and ${count(headroom.delivered)} deliveries to spare.<br>
     Slide 9 shows the cases that break it. ${TAG} = our assumption.</p>
 </div>
 <div class="cover-stub">
