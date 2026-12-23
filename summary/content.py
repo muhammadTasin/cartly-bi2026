@@ -102,7 +102,7 @@ def paragraphs(model: dict, team: dict) -> list[tuple[str, str]]:
     )
     tests = (
         "We release money only as tests pass. First, the 20% of past cash orders scored riskiest must "
-        "hold at least 40% of failures. Then a randomised trial of 70,000 cash orders must show at least "
+        "hold at least 40% of failures. Then a randomised trial of 70,000 cash orders, outside festival peaks, must show at least "
         f"{checks['points_needed'] * 100:.0f} fewer failures per 100, confirmed once live. A one-month fee test must "
         f"show the fee drives off no more than {breaks['fee_leave']['volume']:.1%} of cash orders. Advertising held "
         "back by district until month 9 must show the cut loses no more than "

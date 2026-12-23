@@ -46,6 +46,14 @@ Tk 16.2 crore if the loss falls evenly through the year, and Tk 10.5 crore if th
 | Is scoring customers legal? | We believe so, if we follow the law. The Personal Data Protection Act 2026, mostly in force, treats mobile numbers as personal data. We tell customers a score is used, ask consent before sharing order data, and a person reviews objections. People may withdraw consent to automated decisions. The budget has a privacy and security review. |
 | Who owns it? | Our proposal: the chief operating officer owns every gate, Finance checks every saving before money is released, and Technology runs the system. |
 | Why not Arafat's first plan? | Its loss target needs about half of all cash failures prevented. Ours needs 22%, and even that is a stretch. |
+| Is 472,000 last year's figure? | No. It is what would fail at month 12 before our actions, after the ad cut and the fee. Last year 498,240 orders failed. Last year's cash failures happened to be 472,320, so the two look alike. |
+| Where does the ad cut's Tk 3.52 crore come from? | We cut 25% of Tk 14 crore, which saves 3.50. The orders lost with it add 0.02: first orders lose money, and that slightly outweighs the repeat orders lost. |
+| Isn't this just Facebook's normal conversion tool? | Sending the signal is standard. Ours is one score, trained on Cartly's own deliveries, that guides both shipping and ad spending. |
+| What if customers refuse consent? | The signal to Facebook and Google gets weaker. Cartly can still compare campaigns with its own delivery records, so the ad cut can still be chosen and tested. |
+| What do seller disputes cost? | We did not include that cost. The plan could absorb about Tk 44 for each wrong-item failure before it missed the loss target. |
+| Why pause the trial around Pohela Boishakh? | Orders roughly double then (case, section 1), so shoppers do not behave as usual. We stop for the two weeks around 14 April and still finish before Eid-ul-Adha, about 17 May. |
+| What happens after month 12? | Tk 10.5 to 16.2 crore is left, about 5 to 8 more months. Cartly will still need profit or new funding. This plan makes each order worth keeping, which any investor will look for first. |
+| What if stopping a parcel saves only Tk 165, not Tk 200? | Then the loss is Tk 25.84 crore, still under 26. The Tk 35 between them is the case's handling cost for a failed order. |
 | Did AI write this? | AI proposed options and drafted the work. You chose the strategy. Slide 12 says exactly how. |
 | Did you use other AI tools? | Yes, ChatGPT, for a second plan by Arafat. We compared it with our model and kept only its layout ideas, failure table, difficulty box and larger trial groups. Claude also reviewed it. |
 

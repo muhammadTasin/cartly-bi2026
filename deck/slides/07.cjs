@@ -24,6 +24,11 @@ module.exports = (m) => {
 
   claim(input(m, 'seller_charge_share') === 0.5, 'sellers pay for half the rest')
 
+  // The ad cut's worth: the spending saved, and the small net gain from orders lost with it.
+  const adSaved = input(m, 'marketing') * input(m, 'marketing_cut')
+  const adNet = Math.abs(lever('ads').value) - adSaved
+  claim(adNet > 0 && adNet < 0.05, 'nearly all of the ad cut is spending saved')
+
   const fee = tk(input(m, 'cod_fee_tk'))
   const rupees = (n) => `Rs${NB}${n}`
   const million = (n) => `${(n / 1e6).toFixed(2)}${NB}million`
@@ -42,11 +47,12 @@ module.exports = (m) => {
     <h3>What each lever is worth a year at month 12, Tk crore${TAG}</h3>
     ${table([
       row('dispatch', 'Actions before dispatch', 'engine', 'engine'),
-      row('ads', 'Ad cut chosen by the engine', 'engine', 'engine'),
+      row('ads', `${pct(input(m, 'marketing_cut'))} ad cut, chosen by the engine`, 'engine', 'engine'),
       row('fee', `${fee} fee on cash orders, none on prepaid`, 'pricing, not AI', 'other'),
       row('sellers', `Seller checks, ${tk(input(m, 'seller_charge_tk'))} on proven faults`, 'checks and policy', 'other'),
     ], { head: ['Lever', 'Kind', 'Worth', 'Loss without it'], align: ['l', 'l', 'r', 'r'] })}
     <p class="under"><b>Take any one away and the loss is above the ${tk(targets.loss)} crore target.</b><br>
+      Ad cut: ${pct(input(m, 'marketing_cut'))} of Tk${NB}${num(input(m, 'marketing'), 0)}${NB}crore saves ${num(adSaved)}; the orders lost with it add ${num(adNet)}.<br>
       Levers overlap, so the columns do not subtract exactly. Commission stays ${COMMISSION}.<br>
       Seller checks stop some wrong items; ${A('sellers pay for half the rest')}.</p>
   </div>

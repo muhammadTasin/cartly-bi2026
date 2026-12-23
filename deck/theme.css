@@ -372,7 +372,7 @@ h2.headline { flex: none; font-size: 42px; line-height: 1.12; margin-top: 18px; 
 .s11 .content > * { flex: none; }
 .s11-main { display: flex; gap: 40px; }
 .s11-moves { width: 704px; flex: none; }
-.move-row { border-top: 1.5px solid var(--line-strong); padding: 10px 0 12px; }
+.move-row { border-top: 1.5px solid var(--line-strong); padding: 8px 0 8px; }
 .move-row:first-child { border-top: 2px solid var(--ink); }
 .move { display: flex; align-items: flex-start; gap: 18px; margin-top: 2px; }
 .move .arrow-right { margin-top: 20px; }

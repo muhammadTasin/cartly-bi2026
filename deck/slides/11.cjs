@@ -39,7 +39,8 @@ module.exports = (m) => {
       figure(num(base.runway_months_now, 0), 'at last year\'s loss'),
       figure(A(`about ${num(cash.late.months, 0)} to ${num(cash.even.months, 0)}`), 'once year one\'s losses and set-up are paid', 'to'),
       `<span class="muted">${A(`About ${num(base.runway_months_after, 0)}`)} if the month-12 loss applied from today.</span>`,
-      '<p class="late"><b>If the savings come late, the plan by itself buys little time.</b></p>')}
+      `<p class="late">At month 12 about ${A(`Tk${NB}${num(cash.late.left, 1)} to ${num(cash.even.left, 1)}${NB}crore`)} is left, about ${num(cash.late.months - 12, 0)} to ${num(cash.even.months - 12, 0)} more months.
+        <b>Cartly will still need profit or new funding.</b> If savings come late, the plan buys little time.</p>`)}
   </div>
   <div class="s11-next">
     <h3>Why it holds at Eid</h3>
